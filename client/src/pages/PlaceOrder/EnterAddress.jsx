@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { useUserApi } from '@/actions/userApi';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -32,12 +30,12 @@ function EnterAddress() {
   const { checkOrder, proceedToPay, paymentSuccess, getAddress, validateCoupon } = useUserApi();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [paymentLoading,setPaymentLoading] = useState(false);
+  const [paymentLoading, setPaymentLoading] = useState(false);
   const [error, setError] = useState(null);
   const [couponInfo, setCouponInfo] = useState(null);
-  const [status,setStatus] = useState(false);
+  const [status, setStatus] = useState(false);
   const [previousAddress, setPreviousAddress] = useState(null);
-  const [addressMethod, setAddressMethod] = useState('new'); 
+  const [addressMethod, setAddressMethod] = useState('new');
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -48,7 +46,7 @@ function EnterAddress() {
     roadName: '',
     landmark: ''
   });
-  
+
 
   const indianStates = [
     "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
@@ -66,7 +64,7 @@ function EnterAddress() {
       try {
         const response = await checkOrder(orderId);
         setOrder(response.order);
-        if(response.order.coupon){
+        if (response.order.coupon) {
           const couponInfo = await validateCoupon(response.order.coupon);
           setCouponInfo(couponInfo);
         }
@@ -101,57 +99,57 @@ function EnterAddress() {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
 
-    checkValidation(name,value);
+    checkValidation(name, value);
 
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
 
-    
+
   };
 
   const hasSpecialChars = (str) => /[^a-zA-Z0-9\s,\.]/.test(str);
 
 
-  const checkValidation=(item,value)=>{
-    console.log("item:",item,"value:",value);
-    if(item != "phoneNo" && item != "email" && item != "state" ){
-      if(hasSpecialChars(value)){
+  const checkValidation = (item, value) => {
+    console.log("item:", item, "value:", value);
+    if (item != "phoneNo" && item != "email" && item != "state") {
+      if (hasSpecialChars(value)) {
         setError("Invalid characters entered.");
         setStatus(false);
 
-      }else{
+      } else {
         setError(false);
         setStatus(true);
 
       }
     }
-    if(value.trim() == "" && item != "landmark"){
+    if (value.trim() == "" && item != "landmark") {
       setStatus(false);
     }
   }
 
 
 
-  useEffect(()=>{
-    if(formData === previousAddress){
+  useEffect(() => {
+    if (formData === previousAddress) {
 
       setAddressMethod("previous");
-    }else{
+    } else {
 
       setAddressMethod("new");
     }
     // checkEmptyInput();
 
-  },[formData,previousAddress]);
+  }, [formData, previousAddress]);
 
 
 
-  const checkEmptyInput = ()=>{
-    if(!formData.fullName || !formData.city || !formData.email || !formData.houseNo || !formData.pincode || !formData.pincode || !formData.state || !formData.roadName ){
+  const checkEmptyInput = () => {
+    if (!formData.fullName || !formData.city || !formData.email || !formData.houseNo || !formData.pincode || !formData.pincode || !formData.state || !formData.roadName) {
       setStatus(false);
-    }else{
+    } else {
       setStatus(true);
     }
   }
@@ -163,7 +161,7 @@ function EnterAddress() {
       setFormData(previousAddress);
       setStatus(true)
       setError(false)
-   
+
     } else {
       setFormData({
         fullName: '',
@@ -184,16 +182,16 @@ function EnterAddress() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     try {
       setPaymentLoading(true)
 
-      if(addressMethod == "new"){
+      if (addressMethod == "new") {
         formData._id = null;
       }
-      console.log("onsubmit formData:",formData);
+      console.log("onsubmit formData:", formData);
       const response = await proceedToPay(orderId, formData);
-      
+
 
       const res = await loadRazorpay();
       if (!res) {
@@ -217,17 +215,17 @@ function EnterAddress() {
         handler: async function (razorpayResponse) {
           try {
             setPaymentLoading(true)
-            const response = await paymentSuccess(razorpayResponse,orderId);
+            const response = await paymentSuccess(razorpayResponse, orderId);
             navigate('/payment-success');
-          }catch(err){
+          } catch (err) {
             setError(err.message);
-          }finally{
+          } finally {
             setPaymentLoading(false)
           }
 
         },
         modal: {
-          ondismiss: function() {
+          ondismiss: function () {
             console.log('Payment modal closed');
           }
         }
@@ -259,8 +257,8 @@ function EnterAddress() {
     );
   }
 
-  if(paymentLoading){
-    return(
+  if (paymentLoading) {
+    return (
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-grow container mx-auto px-4 py-10">
@@ -274,8 +272,8 @@ function EnterAddress() {
     )
   }
 
-  if(!order){
-    return(
+  if (!order) {
+    return (
       <div className="min-h-screen flex flex-col">
         <Header />
         <main className="flex-grow container mx-auto px-4 py-10">
@@ -319,7 +317,7 @@ function EnterAddress() {
                     <span>Shipping</span>
                     <span>₹{order.shippingCharges}</span>
                   </div>
-                  {console.log("order:",order)}
+                  {console.log("order:", order)}
                   {/* coupon applied */}
                   {order.coupon && (
                     <>
@@ -345,11 +343,10 @@ function EnterAddress() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleAddressMethodChange('previous')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    addressMethod === 'previous'
-                      ? 'border-orivano-red bg-red-50'
-                      : 'border-gray-200 hover:border-orivano-red'
-                  }`}
+                  className={`p-4 rounded-lg border-2 transition-all ${addressMethod === 'previous'
+                    ? 'border-orivano-red bg-red-50'
+                    : 'border-gray-200 hover:border-orivano-red'
+                    }`}
                 >
                   <h3 className="font-semibold mb-2">Use Previous Address</h3>
                   <p className="text-sm text-gray-600">
@@ -360,11 +357,10 @@ function EnterAddress() {
                 </button>
                 <button
                   onClick={() => handleAddressMethodChange('new')}
-                  className={`p-4 rounded-lg border-2 transition-all ${
-                    addressMethod === 'new'
-                      ? 'border-orivano-red bg-red-50'
-                      : 'border-gray-200 hover:border-orivano-red'
-                  }`}
+                  className={`p-4 rounded-lg border-2 transition-all ${addressMethod === 'new'
+                    ? 'border-orivano-red bg-red-50'
+                    : 'border-gray-200 hover:border-orivano-red'
+                    }`}
                 >
                   <h3 className="font-semibold mb-2">Enter New Address</h3>
                   <p className="text-sm text-gray-600">
@@ -427,17 +423,17 @@ function EnterAddress() {
                 <label htmlFor="state" className="block text-sm font-medium text-gray-700">
                   State *
                 </label>
-                <Select 
-                value={formData.state}
-                onValueChange={(value)=>{handleInputChange({target:{name:"state",value:value}})}}
-                name='state' >
+                <Select
+                  value={formData.state}
+                  onValueChange={(value) => { handleInputChange({ target: { name: "state", value: value } }) }}
+                  name='state' >
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select state" />
                   </SelectTrigger>
                   <SelectContent>
                     {
-                      indianStates.map((state,index)=>{
-                        return(
+                      indianStates.map((state, index) => {
+                        return (
                           <SelectItem key={index} value={state}>{state}</SelectItem>
                         )
                       })
@@ -504,24 +500,24 @@ function EnterAddress() {
 
             <div className="mt-8">
               {
-                status?
-                <Button
-                  type="submit"
-                  className="w-full py-3 px-4 bg-red-500 text-white font-bold rounded-md text-xl hover:bg-red-600 transition-colors"
-                  disabled={loading || order.status != "Verified"}
-                >
-                  {order.status === "Verified" && "Proceed to Payment"}
-                  {order.status === "Paid" && "Order Already Paid"}
-                  
-                </Button>
-                :
-                <Button 
-                  type="submit"
-                  className="w-full py-3 px-4 bg-gray-300 text-black font-bold rounded-md text-xl hover:bg-gray-200 cursor-not-allowed transition-colors"
-                  disabled
-                >
-                  Proceed to Payment
-                </Button>
+                status ?
+                  <Button
+                    type="submit"
+                    className="w-full py-3 px-4 bg-red-500 text-white font-bold rounded-md text-xl hover:bg-red-600 transition-colors"
+                    disabled={loading || order.status != "Verified"}
+                  >
+                    {order.status === "Verified" && "Proceed to Payment"}
+                    {order.status === "Paid" && "Order Already Paid"}
+
+                  </Button>
+                  :
+                  <Button
+                    type="submit"
+                    className="w-full py-3 px-4 bg-gray-300 text-black font-bold rounded-md text-xl hover:bg-gray-200 cursor-not-allowed transition-colors"
+                    disabled
+                  >
+                    Proceed to Payment
+                  </Button>
               }
 
 
@@ -529,7 +525,7 @@ function EnterAddress() {
             <div>
               {error && <p className="text-red-500 mt-4 py-3 px-4 font-semibold rounded-md w-full bg-yellow-300 text-center text-sm mb-2">&#9888; {error}</p>}
 
-              
+
             </div>
           </form>
         </div>

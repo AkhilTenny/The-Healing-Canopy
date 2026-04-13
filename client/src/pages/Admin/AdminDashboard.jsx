@@ -14,15 +14,17 @@ const AdminDashboard = () => {
     };
 
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 bg-gray-500 rounded-lg shadow-lg lg:px-8 py-12">
             <div className="text-center w-full flex flex-col items-center mb-12">
-                <img src="/images/Orivano-logo-removebg.png" alt="" className="w-32 drop-shadow-xl hover:scale-110 transition-all duration-400"/>
+                <div className="text-[#F0C060] text-3xl md:text-4xl font-bold tracking-wide" style={{ fontFamily: "'Playfair Display', serif" }}>
+                    The Healing Canopy
+                </div>
                 <h1 className="text-3xl font-bold text-gray-900 mt-4">Admin Dashboard</h1>
                 <p className="mt-2 text-gray-600">Manage your store's content</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <button
+                {/* <button
                     onClick={() => navigate('/admin/add-product')}
                     className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
                 >
@@ -51,31 +53,38 @@ const AdminDashboard = () => {
                 >
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Edit Products</h2>
                     <p className="text-gray-600">Edit the existing products in the store</p>
-                </button>   
+                </button>
                 <button
                     onClick={() => navigate('/admin/top-products')}
                     className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
                 >
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Top Products</h2>
                     <p className="text-gray-600">Edit the Top products of your store</p>
-                </button> 
+                </button>
                 <button
                     onClick={() => navigate('/admin/add-coupon')}
                     className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
                 >
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Add Coupon</h2>
                     <p className="text-gray-600">Add new coupons to your store</p>
-                </button> 
+                </button>
                 <button
                     onClick={() => navigate('/admin/manage-orders-manually')}
                     className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
                 >
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Manage Order Manually</h2>
                     <p className="text-gray-600">Manage your store orders with excel sheets</p>
-                </button> 
-                
-                <FastTwoApiBallanceButton/>
-                
+                </button> */}
+                <button
+                    onClick={() => navigate('/admin/add-coupon')}
+                    className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
+                >
+                    <h2 className="text-xl font-semibold text-gray-900 mb-2">Register Product</h2>
+                    <p className="text-gray-600">Register products with to your Store</p>
+                </button>
+
+                <FastTwoApiBallanceButton />
+
             </div>
 
             <div className="mt-8 text-center  flex justify-center">

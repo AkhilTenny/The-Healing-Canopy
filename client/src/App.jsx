@@ -1,9 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import ProductDetail from "./pages/ProductDetail";
-import Cart from "./pages/Cart";
 import NotFound from "./pages/NotFound";
 const AdminLogin = lazy(() => import("./pages/Admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./pages/Admin/AdminDashboard"));
@@ -19,11 +16,11 @@ import EnterAddress from './pages/PlaceOrder/EnterAddress';
 import { Toaster } from "@/components/ui/toaster"
 import PaymentSuccess from './pages/PlaceOrder/PaymentSuccess';
 import TopProducts from './pages/Admin/TopProducts';
-import Explore from './pages/Explore';
 const ManageOrders = lazy(() => import('./pages/Admin/ManageOrders'));
 const CreateConsignment = lazy(() => import('./pages/Admin/CreateConsignment'));
 const SelectCarrier = lazy(() => import('./pages/Admin/SelectCarrier'));
 const AddCoupon = lazy(() => import('./pages/Admin/AddCoupon'));
+const RegisterProduct = lazy(() => import('./pages/Admin/RegisterProduct'));
 const Policy = lazy(() => import('./pages/Policy'));
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions'));
 const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
@@ -66,6 +63,7 @@ const App = () => (
                 <Route path="edit-product/:id" element={<EditProduct />} />
                 <Route path="top-products" element={<TopProducts />} />
                 <Route path="add-coupon" element={<AddCoupon />} />
+                <Route path="register-product" element={<RegisterProduct />} />
                 <Route path="manage-orders/create-consignment/:orderId" element={<CreateConsignment />} />
                 <Route path="manage-orders/select-carrier/:orderId" element={<SelectCarrier />} />
               </Route>

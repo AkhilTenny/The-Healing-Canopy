@@ -125,13 +125,21 @@ export const useUserApi = () => {
         getProducts,
         getProductById,
         getRelatedProducts,
-        createOrder,
-        checkOrder,
-        proceedToPay,
-        paymentSuccess,
-        getAddress,
         validateCoupon,
         getTopProducts,
-        checkInStock
+        checkInStock,
+
+        //order related
+        createOrder,
+
+        checkOrder,
+
+        proceedToPay,
+
+        paymentSuccess,
+
+        getAddress,
+
+
     };
 };
