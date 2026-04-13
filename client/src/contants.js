@@ -1,0 +1,6 @@
+const APP_CONSTANTS = {
+  DELIVERY_CHARGE: 30,
+  FREE_DELIVERY_MINIMUM: 500,
+}
+
+export default APP_CONSTANTS;

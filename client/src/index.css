@@ -1,0 +1,101 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 0 84% 60%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  body {
+    @apply bg-white font-nunito text-orivano-darkgray;
+  }
+}
+
+@layer components {
+  .snack-btn {
+    @apply bg-orivano-red text-white rounded-full py-3 px-6 font-fredoka transition-all hover:scale-105 hover:shadow-lg inline-flex items-center gap-2;
+  }
+
+  
+
+  .product-card {
+    @apply bg-white bg-opacity-90 rounded-3xl p-3 lg:p-8 md:p-8 shadow-xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl;
+  }
+  
+  .product-image {
+    @apply bg-orivano-lightgray rounded-2xl p-4 flex items-center justify-center mb-4;
+  }
+
+  .feature-badge {
+    @apply flex items-center gap-3 bg-white rounded-full px-6 py-3 shadow-md hover:shadow-lg transition-all hover:-translate-y-1;
+  }
+  
+  /* New feature card styles */
+  .feature-card {
+    @apply bg-white rounded-3xl p-6 shadow-lg flex-1 flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100;
+  }
+  
+  .feature-image-container {
+    @apply relative rounded-2xl bg-white overflow-hidden h-64 flex items-center justify-center;
+  }
+  
+  .feature-image {
+    @apply object-cover w-full h-full;
+  }
+  
+  .icon-badge {
+    @apply absolute bottom-4 right-4 bg-orivano-red rounded-full p-3 shadow-lg;
+  }
+
+  .react-phone-number-input__input {
+    @apply px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500;
+  }
+}
