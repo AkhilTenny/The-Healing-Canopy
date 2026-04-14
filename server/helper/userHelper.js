@@ -9,77 +9,77 @@ const gmailId = process.env.GOOGLE_ID
 
 //nodemailer instance
 const transporter = nodemailer.createTransport({
-  service:"gmail",
-  auth:{
-    user: gmailId,
-    pass: googleapppassword
-  }
+    service: "gmail",
+    auth: {
+        user: gmailId,
+        pass: googleapppassword
+    }
 })
 
 
-const addAddress = async(address,phone)=>{
+const addAddress = async (address, phone) => {
     const newAddress = new addressModel({
-        fullName:address.fullName,
-        email:address.email,
-        phone:phone,
-        pincode:address.pincode,
-        state:address.state,
-        city:address.city,
-        houseNo:address.houseNo,
-        roadName:address.roadName,
-        landmark:address.landmark,
+        fullName: address.fullName,
+        email: address.email,
+        phone: phone,
+        pincode: address.pincode,
+        state: address.state,
+        city: address.city,
+        houseNo: address.houseNo,
+        roadName: address.roadName,
+        landmark: address.landmark,
     });
 
     await newAddress.save();
     return newAddress;
 }
 
-const getAddress = async(phone)=>{
-    const address = await addressModel.findOne({phone:phone});
+const getAddress = async (phone) => {
+    const address = await addressModel.findOne({ phone: phone });
     return address;
 }
 
-const findAndSaveAddress = async(address,phone)=>{
-    if(address._id){
+const findAndSaveAddress = async (address, phone) => {
+    if (address._id) {
         const existingAddress = await addressModel.findById(address._id);
-        if(existingAddress){
+        if (existingAddress) {
             return existingAddress;
         }
     }
-    const newAddress = await addAddress(address,phone);
-    console.log("new address added",newAddress);
+    const newAddress = await addAddress(address, phone);
+    console.log("new address added", newAddress);
     return newAddress;
 };
 
-const calculateTotalPrice = async(items)=>{
-    try{
-     const ids = items.map(product =>({_id:product._id}))
-     const products = await Product.find({ _id: { $in: ids } });
+const calculateTotalPrice = async (items) => {
+    try {
+        const ids = items.map(product => ({ _id: product._id }))
+        const products = await Product.find({ _id: { $in: ids } });
 
-     //Check wheather the product's rate is not manipulated by a greedy user :)
-     const totalPrice = products.reduce((acc, product) => {
-        const matchedItem = items.find(item => item._id === product._id.toString());
-        const quantity = matchedItem?.quantity || 0;
-        return acc + (product.sellingPrice * quantity);
-      }, 0);
+        //Check wheather the product's rate is not manipulated by a greedy user :)
+        const totalPrice = products.reduce((acc, product) => {
+            const matchedItem = items.find(item => item._id === product._id.toString());
+            const quantity = matchedItem?.quantity || 0;
+            return acc + (product.sellingPrice * quantity);
+        }, 0);
 
-     console.log("total price",totalPrice);
-     return totalPrice;
-    }catch(err){
+        console.log("total price", totalPrice);
+        return totalPrice;
+    } catch (err) {
         console.log(err);
         throw new Error("something went wrong while calcualting the total price")
     }
 
 }
 
-const sentOrderCompletedGmail = async(to,orderItems,totalPrice,orderId,awbNumber) =>{
+const sentOrderCompletedGmail = async (to, orderItems, totalPrice, orderId, awbNumber) => {
     items = orderItems.map(item => item.name).join(" ,");
-    try{
-      await transporter.sendMail({
-            from :'"Orivano Food Products" <orivanofoods@gmail.com>',
-            to:to,
+    try {
+        await transporter.sendMail({
+            from: '"Orivano Food Products" <orivanofoods@gmail.com>',
+            to: to,
             subject: "Your order is on the way",
-            html:`
+            html: `
             <!DOCTYPE html>
                 <html>
                 <head>
@@ -196,31 +196,31 @@ const sentOrderCompletedGmail = async(to,orderItems,totalPrice,orderId,awbNumber
                 </body>
                 </html>`
 
-                
-        },(err,info)=>{
-            if(err){
+
+        }, (err, info) => {
+            if (err) {
                 console.log(err);
             }
             console.log(info.envelope);
             console.log(info.messageId);
         })
-        return ;
-    }catch(err){
+        return;
+    } catch (err) {
         console.log(err)
         throw new Error(err.message || "failed to sent order complete email to user");
     }
 
 }
 
-const sentOrderConfirmationGmail = async(to,orderItems,totalPrice,orderId) =>{
+const sentOrderConfirmationGmail = async (to, orderItems, totalPrice, orderId) => {
     items = orderItems.map(item => item.name).join(" ,")
 
-    try{
-             await transporter.sendMail({
-        from :'"Orivano Food Products" <orivanofoods@gmail.com>',
-        to: to,
-        subject: "Your order is confirmed",
-        html: `<!DOCTYPE html>
+    try {
+        await transporter.sendMail({
+            from: '"Orivano Food Products" <orivanofoods@gmail.com>',
+            to: to,
+            subject: "Your order is confirmed",
+            html: `<!DOCTYPE html>
                 <html>
                 <head>
                     <meta charset="UTF-8" />
@@ -325,39 +325,61 @@ const sentOrderConfirmationGmail = async(to,orderItems,totalPrice,orderId) =>{
                     </div>
                 </body>
                 </html>`
-    })
-    }catch(err){
+        })
+    } catch (err) {
         throw new Error(err.message || "failed to sent gmail");
     }
 
-   
+
 }
 
 
-const findOutOfStockProducts=async(kart)=>{
-    try{
+const findOutOfStockProducts = async (kart) => {
+    try {
         const productIds = kart.map(product => product.productId);
-        const outOfStockProducts = await Product.find({productId:{$in: productIds},stock:false}).lean();
+        const outOfStockProducts = await Product.find({ productId: { $in: productIds }, stock: false }).lean();
         const outOfStockProductsIds = outOfStockProducts.map(product => product.productId);
         console.log(outOfStockProductsIds);
         return outOfStockProductsIds;
-    }catch(er){
+    } catch (er) {
         throw new Error(err.message || "failed to search products")
     }
-    
+
 }
 
-const findOrderNo=async(status)=>{
-    try{
-        const order = await Order.findOne({status:status}).sort({createdAt:-1}).exec();
-        if(!order.orderNo){
+const findOrderNo = async (status) => {
+    try {
+        const order = await Order.findOne({ status: status }).sort({ createdAt: -1 }).exec();
+        if (!order.orderNo) {
             return 0;
-        }else{
+        } else {
             return order.orderNo;
         }
-    }catch(error){
+    } catch (error) {
         throw new Error(err.message || "error occured while find the previous order's siNo");
     }
+}
+
+//canop new functions
+
+const CheckOrderPrice = async (item, quantity) => {
+    console.log("Checking Order Price ...")
+    try {
+        const product = await Product.findOne({
+            name: item
+        })
+        if (!product) {
+            throw new Error("Product Not Found");
+        }
+        const price = product.quantity.find((item) => item.quantity === quantity);
+        if (!price) {
+            throw new Error("Invalid Quantity");
+        }
+        return price.price;
+    } catch (error) {
+        throw new Error(error.message || "error occured while checking order price");
+    }
+
 }
 
 module.exports = {
@@ -367,6 +389,7 @@ module.exports = {
     calculateTotalPrice,
     sentOrderConfirmationGmail,
     sentOrderCompletedGmail,
+    CheckOrderPrice,
     findOutOfStockProducts,
     findOrderNo
 };

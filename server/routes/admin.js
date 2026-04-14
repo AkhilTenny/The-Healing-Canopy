@@ -224,7 +224,7 @@ router.post('/products', verifyAdminToken, upload.none(), async (req, res) => {
     try {
         const newProduct = new Product({
             name: req.body.name,
-            quantity: req.body.quantities,
+            quantity: JSON.parse(req.body.quantities),
         });
         await newProduct.save();
         res.status(201).json(newProduct);
@@ -293,7 +293,7 @@ router.post("/edit-product/:id", verifyAdminToken, upload.none(), async (req, re
             id,
             {
                 name: req.body.name,
-                quantity: req.body.quantities,
+                quantity: JSON.parse(req.body.quantities),
             },
             { new: true }
         );

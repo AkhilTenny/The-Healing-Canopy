@@ -10,8 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { handler } from 'tailwindcss-animate';
-import { use } from 'react';
 
 // Load Razorpay script
 const loadRazorpay = () => {
@@ -46,7 +44,6 @@ function EnterAddress() {
     roadName: '',
     landmark: ''
   });
-
 
   const indianStates = [
     "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
@@ -83,7 +80,6 @@ function EnterAddress() {
           setAddressMethod('previous');
           setFormData(response.address);
           setStatus(true);
-
         }
       } catch (err) {
         console.log(err.message);
@@ -92,37 +88,27 @@ function EnterAddress() {
 
     fetchOrderDetails();
     fetchAddress();
-
-
   }, [orderId]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-
     checkValidation(name, value);
-
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
-
-
   };
 
   const hasSpecialChars = (str) => /[^a-zA-Z0-9\s,\.]/.test(str);
 
-
   const checkValidation = (item, value) => {
-    console.log("item:", item, "value:", value);
     if (item != "phoneNo" && item != "email" && item != "state") {
       if (hasSpecialChars(value)) {
         setError("Invalid characters entered.");
         setStatus(false);
-
       } else {
         setError(false);
         setStatus(true);
-
       }
     }
     if (value.trim() == "" && item != "landmark") {
@@ -130,30 +116,21 @@ function EnterAddress() {
     }
   }
 
-
-
   useEffect(() => {
     if (formData === previousAddress) {
-
       setAddressMethod("previous");
     } else {
-
       setAddressMethod("new");
     }
-    // checkEmptyInput();
-
   }, [formData, previousAddress]);
 
-
-
   const checkEmptyInput = () => {
-    if (!formData.fullName || !formData.city || !formData.email || !formData.houseNo || !formData.pincode || !formData.pincode || !formData.state || !formData.roadName) {
+    if (!formData.fullName || !formData.city || !formData.email || !formData.houseNo || !formData.pincode || !formData.state || !formData.roadName) {
       setStatus(false);
     } else {
       setStatus(true);
     }
   }
-
 
   const handleAddressMethodChange = (method) => {
     setAddressMethod(method);
@@ -161,7 +138,6 @@ function EnterAddress() {
       setFormData(previousAddress);
       setStatus(true)
       setError(false)
-
     } else {
       setFormData({
         fullName: '',
@@ -178,8 +154,6 @@ function EnterAddress() {
     }
   };
 
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -189,9 +163,7 @@ function EnterAddress() {
       if (addressMethod == "new") {
         formData._id = null;
       }
-      console.log("onsubmit formData:", formData);
       const response = await proceedToPay(orderId, formData);
-
 
       const res = await loadRazorpay();
       if (!res) {
@@ -202,7 +174,7 @@ function EnterAddress() {
         key: response.key,
         amount: response.amount,
         currency: 'INR',
-        name: 'Orivano Foods',
+        name: 'The Healing Canopy',
         description: 'Online Order Payment',
         order_id: response.paymentId,
         prefill: {
@@ -210,7 +182,7 @@ function EnterAddress() {
           contact: formData.phone
         },
         theme: {
-          color: '#E53E3E'
+          color: '#C8932A'
         },
         handler: async function (razorpayResponse) {
           try {
@@ -222,7 +194,6 @@ function EnterAddress() {
           } finally {
             setPaymentLoading(false)
           }
-
         },
         modal: {
           ondismiss: function () {
@@ -232,9 +203,6 @@ function EnterAddress() {
       };
 
       const rzp = new window.Razorpay(options);
-
-
-
       rzp.open();
     } catch (error) {
       setError(error.message);
@@ -243,93 +211,130 @@ function EnterAddress() {
     }
   };
 
+  // Shared styles
+  const inputClasses = "!bg-white/5 !border-[#C8932A]/30 !text-[#F0C060] !rounded-xl !py-3 placeholder:!text-[#8a7060] focus:!border-[#F0C060] focus:!shadow-[0_0_12px_rgba(200,147,42,0.15)] !transition-all !duration-300";
+  const labelClasses = "block text-xs font-medium text-[#c8a97a] uppercase tracking-[1.5px] mb-1.5";
+
+  // Loading state
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-10">
+      <div className="min-h-screen flex flex-col" style={{ fontFamily: "'Lato', sans-serif" }}>
+        <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap');`}</style>
+        <nav className="fixed top-0 w-full z-50 bg-[#1A1208]/95 backdrop-blur-md py-3.5 px-5 md:px-10 flex justify-between items-center border-b border-[#C8932A]">
+          <a href="/" className="text-[#F0C060] text-xl md:text-2xl font-bold tracking-wide no-underline" style={{ fontFamily: "'Playfair Display', serif" }}>The Healing Canopy</a>
+        </nav>
+        <main className="flex-grow flex items-center justify-center" style={{ background: "linear-gradient(160deg, #0e0a03 0%, #1e1004 40%, #2a1a06 100%)" }}>
           <div className="text-center">
-            <h1 className="text-3xl font-fredoka text-orivano-red">Getting order details, please wait...</h1>
+            <div className="w-16 h-16 bg-gradient-to-br from-[#C8932A] to-[#a06d10] rounded-full flex items-center justify-center text-3xl mx-auto mb-5 shadow-[0_4px_20px_rgba(200,147,42,0.4)] animate-pulse">📦</div>
+            <h1 className="text-2xl text-[#F0C060]" style={{ fontFamily: "'Playfair Display', serif" }}>Getting order details...</h1>
+            <p className="text-[#8a7060] mt-2">Please wait while we fetch your order</p>
           </div>
         </main>
-        <Footer />
       </div>
     );
   }
 
+  // Payment loading state
   if (paymentLoading) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-10">
-          <div className="text-center">
-            <h1 className="text-3xl font-fredoka text-orivano-red">💳 Processing Payment...</h1>
-            <h1 className="text-3xl font-fredoka text-orivano-red">Please wait and do not close this tab or press back button.</h1>
+      <div className="min-h-screen flex flex-col" style={{ fontFamily: "'Lato', sans-serif" }}>
+        <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap');`}</style>
+        <nav className="fixed top-0 w-full z-50 bg-[#1A1208]/95 backdrop-blur-md py-3.5 px-5 md:px-10 flex justify-between items-center border-b border-[#C8932A]">
+          <a href="/" className="text-[#F0C060] text-xl md:text-2xl font-bold tracking-wide no-underline" style={{ fontFamily: "'Playfair Display', serif" }}>The Healing Canopy</a>
+        </nav>
+        <main className="flex-grow flex items-center justify-center" style={{ background: "linear-gradient(160deg, #0e0a03 0%, #1e1004 40%, #2a1a06 100%)" }}>
+          <div className="text-center px-5">
+            <div className="w-16 h-16 bg-gradient-to-br from-[#C8932A] to-[#a06d10] rounded-full flex items-center justify-center text-3xl mx-auto mb-5 shadow-[0_4px_20px_rgba(200,147,42,0.4)] animate-pulse">💳</div>
+            <h1 className="text-2xl text-[#F0C060] mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>Processing Payment...</h1>
+            <p className="text-[#c8a97a]">Please wait and do not close this tab or press the back button.</p>
           </div>
         </main>
-        <Footer />
       </div>
-    )
+    );
   }
 
+  // No order found
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-grow container mx-auto px-4 py-10">
-          <div className="text-center">
-            <h1 className="text-3xl font-fredoka text-orivano-red">{error}</h1>
-            <p className="text-gray-600">Please try different order id.</p>
+      <div className="min-h-screen flex flex-col" style={{ fontFamily: "'Lato', sans-serif" }}>
+        <style>{`@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap');`}</style>
+        <nav className="fixed top-0 w-full z-50 bg-[#1A1208]/95 backdrop-blur-md py-3.5 px-5 md:px-10 flex justify-between items-center border-b border-[#C8932A]">
+          <a href="/" className="text-[#F0C060] text-xl md:text-2xl font-bold tracking-wide no-underline" style={{ fontFamily: "'Playfair Display', serif" }}>The Healing Canopy</a>
+        </nav>
+        <main className="flex-grow flex items-center justify-center" style={{ background: "linear-gradient(160deg, #0e0a03 0%, #1e1004 40%, #2a1a06 100%)" }}>
+          <div className="text-center px-5">
+            <div className="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center text-3xl mx-auto mb-5">⚠️</div>
+            <h1 className="text-2xl text-[#F0C060] mb-3" style={{ fontFamily: "'Playfair Display', serif" }}>{error}</h1>
+            <p className="text-[#8a7060]">Please try a different order ID.</p>
           </div>
         </main>
-        <Footer />
       </div>
-    )
+    );
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-      <main className="flex-grow container mx-auto px-4 py-10">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-fredoka text-orivano-red mb-8">Enter Delivery Address</h1>
+    <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ fontFamily: "'Lato', sans-serif" }}>
+      <style>
+        {`
+          @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap');
+          @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          .animate-fadeUp { animation: fadeUp 0.8s ease both; }
+        `}
+      </style>
+
+      {/* NAVBAR */}
+      <nav className="fixed top-0 w-full z-50 bg-[#1A1208]/95 backdrop-blur-md py-3.5 px-5 md:px-10 flex justify-between items-center border-b border-[#C8932A]">
+        <a href="/" className="text-[#F0C060] text-xl md:text-2xl font-bold tracking-wide no-underline" style={{ fontFamily: "'Playfair Display', serif" }}>
+          The Healing Canopy
+        </a>
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main className="flex-grow pt-24 pb-16 px-4 md:px-8"
+        style={{ background: "radial-gradient(ellipse at 60% 30%, rgba(200, 147, 42, 0.10) 0%, transparent 60%), radial-gradient(ellipse at 20% 80%, rgba(45, 90, 27, 0.12) 0%, transparent 50%), linear-gradient(160deg, #0e0a03 0%, #1e1004 40%, #2a1a06 100%)" }}>
+
+        <div className="absolute inset-0 pointer-events-none" style={{ backgroundImage: "radial-gradient(circle, rgba(200, 147, 42, 0.03) 1px, transparent 1px)", backgroundSize: "40px 40px" }}></div>
+
+        <div className="max-w-4xl mx-auto relative z-10 animate-fadeUp">
+          <h1 className="text-[clamp(2rem,5vw,3rem)] font-bold text-[#F0C060] mb-8" style={{ fontFamily: "'Playfair Display', serif" }}>
+            Enter Delivery Address
+          </h1>
 
           {/* Order Summary */}
           {order && (
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-8">
-              <h2 className="text-2xl font-fredoka text-gray-900 mb-4">Order Summary</h2>
+            <div className="bg-[#1A1208]/80 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-[#C8932A]/30 shadow-[0_4px_30px_rgba(200,147,42,0.1)] mb-8">
+              <h2 className="text-xl font-bold text-[#F0C060] mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>Order Summary</h2>
               <div className="space-y-4">
                 {order.items.map((item, index) => (
                   <div key={index} className="flex justify-between items-center">
                     <div>
-                      <h3 className="font-semibold">{item.name}</h3>
-                      <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
+                      <h3 className="font-semibold text-[#d4b896]">{item.name || item}</h3>
+                      <p className="text-sm text-[#8a7060]">Quantity: {item.quantity || order.quantity}</p>
                     </div>
-                    <p className="font-semibold">₹{item.sellingPrice * item.quantity}</p>
+                    <p className="font-semibold text-[#F0C060]">₹{item.sellingPrice ? item.sellingPrice * item.quantity : order.totalAmount}</p>
                   </div>
                 ))}
-                <div className="border-t border-gray-200 pt-4">
-                  <div className="flex justify-between text-gray-600">
+                <div className="border-t border-[#C8932A]/20 pt-4 space-y-2">
+                  <div className="flex justify-between text-[#c8a97a]">
                     <span>Items Total</span>
                     <span>₹{order.totalAmount}</span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-[#c8a97a]">
                     <span>Shipping</span>
-                    <span>₹{order.shippingCharges}</span>
+                    <span>₹{order.shippingCharges || 0}</span>
                   </div>
-                  {console.log("order:", order)}
-                  {/* coupon applied */}
-                  {order.coupon && (
-                    <>
-                      <div className="flex justify-between text-green-600">
-                        <span>Coupon Applied</span>
-                        <span>{couponInfo.couponName} ({couponInfo.discountPercentage}% off)</span>
-                      </div>
-                    </>
+                  {order.coupon && couponInfo && (
+                    <div className="flex justify-between text-[#7aaa60]">
+                      <span>Coupon Applied</span>
+                      <span>{couponInfo.couponName} ({couponInfo.discountPercentage}% off)</span>
+                    </div>
                   )}
-                  <div className="flex justify-between text-lg font-semibold mt-2">
-                    <span>Total Amount</span>
-                    <span className="text-green-700">₹{couponInfo ? order.totalAmount - (order.totalAmount * couponInfo.discountPercentage / 100) + order.shippingCharges : order.totalAmount + order.shippingCharges}</span>
+                  <div className="flex justify-between text-lg font-bold mt-2 pt-2 border-t border-[#C8932A]/20">
+                    <span className="text-[#d4b896]">Total Amount</span>
+                    <span className="text-[#F0C060]">₹{couponInfo ? order.totalAmount - (order.totalAmount * couponInfo.discountPercentage / 100) + (order.shippingCharges || 0) : order.totalAmount + (order.shippingCharges || 0)}</span>
                   </div>
                 </div>
               </div>
@@ -338,18 +343,18 @@ function EnterAddress() {
 
           {/* Address Selection */}
           {previousAddress && (
-            <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-8">
-              <h2 className="text-2xl font-fredoka text-gray-900 mb-4">Select Address</h2>
+            <div className="bg-[#1A1208]/80 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-[#C8932A]/30 shadow-[0_4px_30px_rgba(200,147,42,0.1)] mb-8">
+              <h2 className="text-xl font-bold text-[#F0C060] mb-5" style={{ fontFamily: "'Playfair Display', serif" }}>Select Address</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <button
                   onClick={() => handleAddressMethodChange('previous')}
-                  className={`p-4 rounded-lg border-2 transition-all ${addressMethod === 'previous'
-                    ? 'border-orivano-red bg-red-50'
-                    : 'border-gray-200 hover:border-orivano-red'
+                  className={`p-5 rounded-xl border-2 transition-all duration-300 text-left ${addressMethod === 'previous'
+                    ? 'border-[#C8932A] bg-[#C8932A]/10 shadow-[0_0_15px_rgba(200,147,42,0.15)]'
+                    : 'border-[#C8932A]/20 hover:border-[#C8932A]/50 bg-white/5'
                     }`}
                 >
-                  <h3 className="font-semibold mb-2">Use Previous Address</h3>
-                  <p className="text-sm text-gray-600">
+                  <h3 className="font-semibold mb-2 text-[#F0C060]">Use Previous Address</h3>
+                  <p className="text-sm text-[#c8a97a]">
                     {previousAddress.fullName}<br />
                     {previousAddress.houseNo}, {previousAddress.roadName}<br />
                     {previousAddress.city}, {previousAddress.state} - {previousAddress.pincode}
@@ -357,13 +362,13 @@ function EnterAddress() {
                 </button>
                 <button
                   onClick={() => handleAddressMethodChange('new')}
-                  className={`p-4 rounded-lg border-2 transition-all ${addressMethod === 'new'
-                    ? 'border-orivano-red bg-red-50'
-                    : 'border-gray-200 hover:border-orivano-red'
+                  className={`p-5 rounded-xl border-2 transition-all duration-300 text-left ${addressMethod === 'new'
+                    ? 'border-[#C8932A] bg-[#C8932A]/10 shadow-[0_0_15px_rgba(200,147,42,0.15)]'
+                    : 'border-[#C8932A]/20 hover:border-[#C8932A]/50 bg-white/5'
                     }`}
                 >
-                  <h3 className="font-semibold mb-2">Enter New Address</h3>
-                  <p className="text-sm text-gray-600">
+                  <h3 className="font-semibold mb-2 text-[#F0C060]">Enter New Address</h3>
+                  <p className="text-sm text-[#c8a97a]">
                     Fill in your new delivery address details
                   </p>
                 </button>
@@ -372,26 +377,23 @@ function EnterAddress() {
           )}
 
           {/* Address Form */}
-          <form onSubmit={handleSubmit} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <form onSubmit={handleSubmit} className="bg-[#1A1208]/80 backdrop-blur-md rounded-2xl p-6 md:p-8 border border-[#C8932A]/30 shadow-[0_4px_30px_rgba(200,147,42,0.1)]">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label htmlFor="fullName" className="block text-sm font-medium text-gray-700">
-                  Full Name *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="fullName" className={labelClasses}>Full Name *</label>
                 <Input
                   id="fullName"
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="Enter your full name"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                  Email Address *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="email" className={labelClasses}>Email Address *</label>
                 <Input
                   id="email"
                   name="email"
@@ -399,14 +401,13 @@ function EnterAddress() {
                   value={formData.email}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="Enter your email"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="pincode" className="block text-sm font-medium text-gray-700">
-                  Pincode *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="pincode" className={labelClasses}>Pincode *</label>
                 <Input
                   id="pincode"
                   name="pincode"
@@ -415,122 +416,115 @@ function EnterAddress() {
                   required
                   pattern="[0-9]{6}"
                   maxLength={6}
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="6-digit pincode"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="state" className="block text-sm font-medium text-gray-700">
-                  State *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="state" className={labelClasses}>State *</label>
                 <Select
                   value={formData.state}
                   onValueChange={(value) => { handleInputChange({ target: { name: "state", value: value } }) }}
-                  name='state' >
-                  <SelectTrigger className="w-full">
+                  name='state'>
+                  <SelectTrigger className="w-full !bg-white/5 !border-[#C8932A]/30 !text-[#F0C060] !rounded-xl !py-3 focus:!border-[#F0C060]">
                     <SelectValue placeholder="Select state" />
                   </SelectTrigger>
-                  <SelectContent>
-                    {
-                      indianStates.map((state, index) => {
-                        return (
-                          <SelectItem key={index} value={state}>{state}</SelectItem>
-                        )
-                      })
-                    }
+                  <SelectContent className="!bg-[#1A1208] !border-[#C8932A]/30">
+                    {indianStates.map((state, index) => (
+                      <SelectItem key={index} value={state} className="!text-[#c8a97a] hover:!bg-[#C8932A]/20 hover:!text-[#F0C060] focus:!bg-[#C8932A]/20 focus:!text-[#F0C060]">{state}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="city" className="block text-sm font-medium text-gray-700">
-                  City *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="city" className={labelClasses}>City *</label>
                 <Input
                   id="city"
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="Enter your city"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="houseNo" className="block text-sm font-medium text-gray-700">
-                  House No. / Building Name *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="houseNo" className={labelClasses}>House No. / Building *</label>
                 <Input
                   id="houseNo"
                   name="houseNo"
                   value={formData.houseNo}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="House/Flat/Building"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="roadName" className="block text-sm font-medium text-gray-700">
-                  Road Name / Area / Colony *
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="roadName" className={labelClasses}>Road / Area / Colony *</label>
                 <Input
                   id="roadName"
                   name="roadName"
                   value={formData.roadName}
                   onChange={handleInputChange}
                   required
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="Road name, area, colony"
                 />
               </div>
 
-              <div className="space-y-2">
-                <label htmlFor="landmark" className="block text-sm font-medium text-gray-700">
-                  Landmark (Optional)
-                </label>
+              <div className="space-y-1">
+                <label htmlFor="landmark" className={labelClasses}>Landmark (Optional)</label>
                 <Input
                   id="landmark"
                   name="landmark"
                   value={formData.landmark}
                   onChange={handleInputChange}
-                  className="w-full"
+                  className={inputClasses}
+                  placeholder="Nearby landmark"
                 />
               </div>
             </div>
 
             <div className="mt-8">
-              {
-                status ?
-                  <Button
-                    type="submit"
-                    className="w-full py-3 px-4 bg-red-500 text-white font-bold rounded-md text-xl hover:bg-red-600 transition-colors"
-                    disabled={loading || order.status != "Verified"}
-                  >
-                    {order.status === "Verified" && "Proceed to Payment"}
-                    {order.status === "Paid" && "Order Already Paid"}
-
-                  </Button>
-                  :
-                  <Button
-                    type="submit"
-                    className="w-full py-3 px-4 bg-gray-300 text-black font-bold rounded-md text-xl hover:bg-gray-200 cursor-not-allowed transition-colors"
-                    disabled
-                  >
-                    Proceed to Payment
-                  </Button>
-              }
-
-
+              {status ? (
+                <button
+                  type="submit"
+                  disabled={loading || order.status != "Verified"}
+                  className="w-full py-3.5 px-4 bg-gradient-to-r from-[#C8932A] to-[#a06d10] text-[#1A1208] rounded-full font-bold text-lg tracking-wide transition-all duration-300 hover:shadow-[0_0_25px_rgba(200,147,42,0.5)] disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {order.status === "Verified" && "Proceed to Payment"}
+                  {order.status === "Paid" && "Order Already Paid"}
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="w-full py-3.5 px-4 bg-[#C8932A]/20 text-[#8a7060] rounded-full font-bold text-lg cursor-not-allowed border border-[#C8932A]/20"
+                  disabled
+                >
+                  Proceed to Payment
+                </button>
+              )}
             </div>
-            <div>
-              {error && <p className="text-red-500 mt-4 py-3 px-4 font-semibold rounded-md w-full bg-yellow-300 text-center text-sm mb-2">&#9888; {error}</p>}
 
-
-            </div>
+            {error && (
+              <div className="mt-5 bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 text-center">
+                <p className="text-red-400 text-sm font-semibold">⚠ {error}</p>
+              </div>
+            )}
           </form>
         </div>
       </main>
-      <Footer />
+
+      {/* FOOTER */}
+      <footer className="bg-[#1A1208] text-[#8a7060] text-center p-6 border-t border-[#C8932A]/30">
+        <div className="text-[#F0C060] text-lg mb-1" style={{ fontFamily: "'Playfair Display', serif" }}>🌿 The Healing Canopy</div>
+        <p className="text-xs">© 2025 The Healing Canopy. All rights reserved.</p>
+      </footer>
     </div>
   );
 }

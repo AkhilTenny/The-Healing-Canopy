@@ -1,17 +1,22 @@
 const mongoose = require('mongoose')
+const AutoIncrement = require('mongoose-sequence')(mongoose);
+
 
 const orderSchema = new mongoose.Schema({
     orderId: {
         type: String,
-        required: true,
         unique: true,
+        required: true,
     },
     orderNo: {
-        type:Number,
+        type: Number,
     },
     items: {
         type: Array,
         required: true,
+    },
+    quantity: {
+        type: String,
     },
     addressId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -63,14 +68,19 @@ const orderSchema = new mongoose.Schema({
     shippingCharges: {
         type: Number,
     },
-    trackingId:{
+    trackingId: {
         type: String,
     },
-    awbNumber:{
+    awbNumber: {
         type: String,
     }
-    
+
 })
+
+orderSchema.plugin(AutoIncrement, {
+    inc_field: 'orderNo',
+});
+
 
 const orderModel = mongoose.model('Order', orderSchema)
 

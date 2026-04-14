@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useUserApi } from '@/actions/userApi';
 
 const IndexPage = () => {
@@ -9,7 +10,9 @@ const IndexPage = () => {
   const [product, setProduct] = useState(null);
   const [variations, setVariations] = useState([]);
   const [activeQty, setActiveQty] = useState('');
+  const [orderLoading, setOrderLoading] = useState(false);
   const orderDivRef = useRef(null);
+  const navigate = useNavigate();
 
   const slides = [
     "productsPhotos/WhatsApp-Image-2023-02-26-at-10.59.24-AM-e1677390576111.webp",
@@ -96,11 +99,18 @@ const IndexPage = () => {
   }
 
   const handleOrderNow = async () => {
+    if (orderLoading) return;
     try {
+      setOrderLoading(true);
       const orderStatus = await createOrder({ item: "mahakota", quantity: activeQty }, null);
-      console.log(orderStatus);
+      console.log("orderStatus", orderStatus);
+      if (orderStatus && orderStatus.Order && orderStatus.Order.orderId) {
+        navigate(`/verify-otp/${orderStatus.Order.orderId}`);
+      }
     } catch (err) {
       console.log(err);
+    } finally {
+      setOrderLoading(false);
     }
   }
 
@@ -246,8 +256,8 @@ const IndexPage = () => {
 
 
                 <div ref={orderDivRef} className="w-full lg:w-[500px] flex justify-center lg:justify-start">
-                  <a onClick={handleOrderNow} className="inline-block bg-transparent border-2 border-[#C8932A] text-[#F0C060] font-bold text-lg px-12 py-3.5 rounded-full no-underline tracking-wide transition-all duration-300 hover:bg-[#C8932A] hover:text-[#1A1208] hover:shadow-[0_0_20px_rgba(200,147,42,0.4)]">
-                    Order Now
+                  <a onClick={handleOrderNow} className={`inline-block cursor-pointer bg-transparent border-2 border-[#C8932A] text-[#F0C060] font-bold text-lg px-12 py-3.5 rounded-full no-underline tracking-wide transition-all duration-300 hover:bg-[#C8932A] hover:text-[#1A1208] hover:shadow-[0_0_20px_rgba(200,147,42,0.4)] ${orderLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+                    {orderLoading ? 'Creating Order...' : 'Order Now'}
                   </a>
                 </div>
               </div>

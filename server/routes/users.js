@@ -55,10 +55,20 @@ const razorpay = new Razorpay({
 router.post('/createOrder', async (req, res) => {
 
   try {
+    const orderDetails = req.body.items
 
-    const orderDetails = req.body
-    console.log(orderDetails)
-    return res.status(200).json({ message: "Order Created" })
+    const price = await userHelper.CheckOrderPrice(orderDetails.item, orderDetails.quantity);
+    const cryptoId = crypto.randomUUID();
+    const order = new Order({
+      orderId: cryptoId,
+      items: orderDetails.item,
+      quantity: orderDetails.quantity,
+      totalAmount: price,
+    })
+
+    await order.save();
+
+    return res.status(200).json({ message: "Order Created", Order: order })
   } catch (err) {
     console.log(err);
     return res.status(501).json({ message: "Order Failed" })

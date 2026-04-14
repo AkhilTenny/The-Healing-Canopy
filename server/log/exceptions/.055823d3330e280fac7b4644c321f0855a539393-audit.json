@@ -14,6 +14,11 @@
             "date": 1776106941616,
             "name": "log/exceptions/exceptionUser-14-04-2026.log",
             "hash": "f5584b492506dd4302210361f51995bd3453463dad0aab66ee36f9c601a6f6bf"
+        },
+        {
+            "date": 1776192202532,
+            "name": "log/exceptions/exceptionUser-15-04-2026.log",
+            "hash": "c773351a0995de07c57497bf9286d82f146125d12bd57f9120abcfdbe64df54c"
         }
     ],
     "hashType": "sha256"
