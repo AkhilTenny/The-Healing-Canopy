@@ -1,11 +1,11 @@
 import axios from "axios";
 
-
+import api from "./axiosConfig"
 
 export const useUserApi = () => {
     const getProducts = async () => {
         try {
-            const response = await axios.get(
+            const response = await api.get(
                 `/api/products`
             );
             return response.data;
@@ -16,9 +16,20 @@ export const useUserApi = () => {
 
     const getProductById = async (id) => {
         try {
-            const response = await axios.get(
+            const response = await api.get(
                 `/api/products/${id}`
             );
+            return response.data;
+        } catch (err) {
+            throw new Error(err.response?.data?.message || 'Failed to fetch product');
+        }
+    };
+    const getProductByName = async (name) => {
+        try {
+            const response = await api.get(
+                `/api/products/name/${name}`
+            );
+
             return response.data;
         } catch (err) {
             throw new Error(err.response?.data?.message || 'Failed to fetch product');
@@ -27,7 +38,7 @@ export const useUserApi = () => {
 
     const getRelatedProducts = async (categoryId, excludeId) => {
         try {
-            const response = await axios.get(
+            const response = await api.get(
                 `/api/products/related/${categoryId}?excludeId=${excludeId}`
             );
             return response.data;
@@ -39,7 +50,7 @@ export const useUserApi = () => {
     const createOrder = async (items, coupon) => {
         console.log(items, coupon);
         try {
-            const response = await axios.post(`/api/users/createOrder`, {
+            const response = await api.post(`/api/users/createOrder`, {
                 items,
                 coupon
             });
@@ -52,7 +63,7 @@ export const useUserApi = () => {
 
     const checkOrder = async (orderId) => {
         try {
-            const response = await axios.get(`/api/users/checkOrder/${orderId}`);
+            const response = await api.get(`/api/users/checkOrder/${orderId}`);
             return response.data;
         } catch (err) {
             throw new Error("Order Not Found")
@@ -62,7 +73,7 @@ export const useUserApi = () => {
     const proceedToPay = async (orderId, address) => {
         console.log(orderId, address);
         try {
-            const response = await axios.post(`/api/users/proceedToPay/${orderId}`, {
+            const response = await api.post(`/api/users/proceedToPay/${orderId}`, {
                 address
             });
             return response.data;
@@ -73,7 +84,7 @@ export const useUserApi = () => {
     }
     const paymentSuccess = async (razorpayResponse, orderId) => {
         try {
-            const response = await axios.post(`/api/users/paymentSuccess/${orderId}`, {
+            const response = await api.post(`/api/users/paymentSuccess/${orderId}`, {
                 razorpayResponse
             });
             return response.data;
@@ -84,7 +95,7 @@ export const useUserApi = () => {
 
     const getAddress = async (phone) => {
         try {
-            const response = await axios.get(`/api/users/getAddress/${phone}`);
+            const response = await api.get(`/api/users/getAddress/${phone}`);
             return response.data;
         } catch (err) {
             throw new Error(err.response?.data?.message || "Address Not Found")
@@ -93,7 +104,7 @@ export const useUserApi = () => {
     const validateCoupon = async (couponCode) => {
         console.log(couponCode);
         try {
-            const response = await axios.get(`/api/users/coupon/validate/${couponCode}`);
+            const response = await api.get(`/api/users/coupon/validate/${couponCode}`);
             console.log(response.data);
             return response.data;
         } catch (err) {
@@ -102,7 +113,7 @@ export const useUserApi = () => {
     }
     const getTopProducts = async () => {
         try {
-            const response = await axios.get(`/api/users/get-top-products`,);
+            const response = await api.get(`/api/users/get-top-products`,);
             return response.data;
         } catch (err) {
             throw new Error(err.response?.data?.message || 'Failed to fetch Top Products.');
@@ -111,7 +122,7 @@ export const useUserApi = () => {
 
     const checkInStock = async (kart) => {
         try {
-            const response = await axios.post('/api/users/check-in-stock', { kart });
+            const response = await api.post('/api/users/check-in-stock', { kart });
             return response.data;
         } catch (err) {
             throw new Error(err.response?.data?.message || "error")
@@ -128,6 +139,7 @@ export const useUserApi = () => {
         validateCoupon,
         getTopProducts,
         checkInStock,
+        getProductByName,
 
         //order related
         createOrder,

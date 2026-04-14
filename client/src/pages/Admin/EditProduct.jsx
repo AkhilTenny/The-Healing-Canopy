@@ -1,339 +1,254 @@
-import React, { useEffect,useState } from 'react'
-import { useParams,useNavigate } from 'react-router-dom';
-import { useAdminApi } from '../../actions/adminApi';
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { useAdminApi } from '@/actions/adminApi';
 
-function EditProduct() {
-  const API_BASE_URL = import.meta.env.VITE_API_URL;
-  const { getProductById,updateProduct,deleteProduct,changeStock } = useAdminApi();
-  const navigate = useNavigate();
-  const { id } = useParams();
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [buttonLoading,setButtonLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [product, setProduct] = useState(null);
-  
-  useEffect(() => {
-    fetchProduct();
-  }, []);
+const EditProduct = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const { getProductById, updateProduct } = useAdminApi();
 
+    const [name, setName] = useState('');
+    const [quantities, setQuantities] = useState([{ quantity: '', price: '', mrp: '' }]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const [success, setSuccess] = useState('');
+    const [error, setError] = useState('');
 
-  const fetchProduct = async () => {
-    try{
-      const data = await getProductById(id);
-      setProduct(data);
-      
+    // Fetch product details on mount
+    useEffect(() => {
+        const fetchProduct = async () => {
+            setIsLoading(true);
+            setError('');
+            try {
+                const product = await getProductById(id);
+                setName(product.name || '');
 
-    }catch(err){
-      setError(err.message);
-    }finally{
-      setIsLoading(false);
-    }
-  }
-
-  async function changeStockStatus(){
-    setButtonLoading(true);
-    try{
-        const stock = product.stock
-
-        const data = await changeStock(product.productId,!stock);  
-        setProduct(data);
-    }catch(err){
-      console.log(err);
-      setError(err)
-    }finally{
-      setButtonLoading(false);
-    }
-    
-
-  }
-
-  function formatDate(isoString) {
-    const date = new Date(isoString);
-    return date.toLocaleString(); // Uses system's local format
-  }
-
-  const handleImageChange = (e) =>{
-    
-    const imageField = e.target.name
-    if(imageField === "images"){
-      console.log("hai")
-      const files = Array.from(e.target.files);
-      setProduct({
-        ...product,
-        images : files  
-      })
-    }else if(imageField === "backgroundImage"){
-      setProduct({
-        ...product,
-        backgroundImage : e.target.files[0]  
-      })
-    }
-   
-  }
-  console.log(product)
-
-  const handleDelete = async (id) =>{
-    try{
-      setIsLoading(true);
-      await deleteProduct(id);
-      setSuccess('Product deleted successfully!');
-      navigate('/admin/edit-products');
-    }catch(err){
-      setError(err.message || "Failed to delete the product");
-    }finally{
-      setIsLoading(false);
-    }
-  }
-
-  const handleSubmit = async (e) =>{
-    e.preventDefault();
-    setError('');
-    setSuccess('');
-    setIsLoading(true);
-
-    try{
-      
-      const formDataToSend = new FormData();
-            
-            
-      Object.keys(product).forEach(key => {
-          if (key === 'ingredients') {
-              formDataToSend.append(key, product[key]);
-          } else if (key === 'images') {
-            product[key].forEach(file => {
-                  formDataToSend.append('images', file);
-              });
-          } else if (key === 'backgroundImage') {
-              formDataToSend.append('backgroundImage', product[key]);
-          } else if(key === 'category'){
-            formDataToSend.append('category', product[key].name);
-          }
-          else {
-              formDataToSend.append(key, product[key]);
-          }
-      });
-
-      await updateProduct(formDataToSend,  id );
-      setSuccess('Product updated successfully!');
-            
-    }catch(err){
-      setError(err.message || "Failed to update the product")
-    }finally{
-      setIsLoading(false)
-    }
-
-  }
-
-
-
-  const handleChange = (e) => {
-    setProduct({
-      ...product,
-      [e.target.name]: e.target.value,
-      updatedAt: new Date()
-    });
-  }
-  return (
-    <div className='flex flex-col gap-4 items-center justify-center'>
-      <div className='flex justify-center items-center w-full'>
-        <div className='flex  flex-col justify-between items-center'>
-          <h1 className='text-3xl font-bold'>Edit Product</h1>
-          <h1 className='text-gray-600 text-lg '>{product?.name}</h1>
-        </div>
-        
-      </div>
-      
-        {
-          isLoading ? (
-            <div className='text-center items-center justify-center '>
-              <div className='animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-gray-900 mx-auto'></div>
-              <p className='mt-4 text-gray-600'>Loading product...</p>
-            </div>
-          ) : (
-            <div className='flex flex-row gap-4 items-center justify-center w-full'>
-              <div className='flex flex-col gap-1 items-center justify-center w-1/2'>
-                <div className='flex flex-wrap gap-4 w-3/4 items-center justify-center'>
-                  <h1 className='text-lg font-bold mt-4'>Background Image:</h1>
-                  <img className='w-52' src={`/api/${product?.backgroundImage}`} alt="" />
-                  <input
-                                  type="file"
-                                  name="backgroundImage"
-                                  accept="image/*"
-                                  onChange={(e) => handleImageChange(e)}
-                                  required
-                                  className="mt-1 block w-full"
-                              />
-                
-              </div>
-              <div className='flex flex-wrap gap-4 w-3/4 items-center justify-center'>
-                <h1 className='text-lg font-bold mt-4'>Images:</h1>
-                {
-                  product?.images.map((image,index) => (
-                    <img key={index} className='w-20 ' src={`/api/${image}`} alt={product?.name} />
-                  ))
-                }
-                <input
-                                type="file"
-                                multiple
-                                name="images"
-                                accept="image/*"
-                                onChange={(e) => handleImageChange(e)}
-                                required
-                                className="mt-1 block w-full"
-                            />
-                
-              </div>
-              <div className='flex flex-col gap-4 w-3/4'>
-                <h1 className='text-lg mt-4'>Product ID: {product?.productId}</h1>
-              </div>
-              <div  className='w-3/4'>
-                <h1 className='text-lg mt-4'> Category: {product?.category?.name}</h1>
-              </div>
-              
-              <div className='w-3/4'>
-                <h1 className='text-lg font-bold mt-4'>Product Name:</h1>
-                  <input className='border-2 border-gray-300 rounded-md p-2 w-full' type="text" name='name' value={product?.name} onChange={(e) => handleChange(e)} />
-              
-              </div>
-             
-             <div className='w-3/4'>
-             <h1 className='text-lg font-bold mt-4'>Product Description:</h1>
-              <textarea className='border-2 border-gray-300 rounded-md p-2 w-full' type="text" name='description' value={product?.description} onChange={(e) => handleChange(e)} />
-              
-             </div>
-              
-              
-              <div  className='w-3/4'>
-                <h1 className='text-lg font-bold mt-4'>Ingredients:</h1>
-                <input className='border-2 border-gray-300 rounded-md p-2 w-full' name='ingredients' type="text" value={product?.ingredients} onChange={(e) => handleChange(e)} />
-              </div>
-              <div  className='w-3/4 flex flex-row gap-4 items-center justify-center'>
-                <h1 className='text-lg font-bold'>MRP:</h1>
-                <input className='border-2 border-gray-300 rounded-md p-2 w-full' name='mrp' type="number" value={product?.mrp} onChange={(e) => handleChange(e)} />
-              
-                
-                <h1 className='text-lg font-bold'>Selling Price:</h1>
-                  <input className='border-2 border-gray-300 rounded-md p-2 w-full' name='sellingPrice' type="number" value={product?.sellingPrice} onChange={(e) => handleChange(e)} />
-              </div>
-              <div  className='w-full flex flex-row gap-4'>
-                
-                <h1 className='text-lg  mt-4'>createdAt: {formatDate(product?.createdAt)}</h1>
-              
-                
-                <h1 className='text-lg  mt-4'>updatedAt: {formatDate(product?.updatedAt)}</h1>
-              </div>
-              
-              
-            </div>
-            <div className='flex flex-col '>
-              <button onClick={(e)=>{
-                  handleSubmit(e)
-                  }} 
-                  className='bg-green-500 shadow-md hover:shadow-green-500/50 hover:bg-green-600 text-white mt-4 
-                  font-bold px-4 py-2 rounded-md' 
-                  >Update Product
-                </button>
-
-                {
-                  product.stock?
-                  (
-                    <button
-                    onClick={changeStockStatus}
-                    className='bg-gray-500 shadow-md hover:shadow-gray-500/50 hover:bg-gray-600 text-white mt-4 
-                  font-bold px-4 py-2 rounded-md' >
-                      Make Out of Stock
-                    </button>
-                    ):(
-                      <button
-                      onClick={changeStockStatus}
-                      className='bg-blue-500 shadow-md hover:shadow-blue-500/50 hover:bg-blue-600 text-white mt-4 
-                           font-bold px-4 py-2 rounded-md'>
-                        Make Available
-                      </button>
-
-
-                    )
-                  
+                // Parse quantity data
+                let parsedQuantities = [];
+                if (product.quantity) {
+                    if (typeof product.quantity === 'string') {
+                        try {
+                            parsedQuantities = JSON.parse(product.quantity);
+                        } catch {
+                            parsedQuantities = [];
+                        }
+                    } else if (Array.isArray(product.quantity)) {
+                        parsedQuantities = product.quantity.map((q) => {
+                            if (typeof q === 'string') {
+                                try { return JSON.parse(q); } catch { return q; }
+                            }
+                            return q;
+                        });
+                        // Flatten if nested
+                        if (parsedQuantities.length === 1 && Array.isArray(parsedQuantities[0])) {
+                            parsedQuantities = parsedQuantities[0];
+                        }
+                    }
                 }
 
+                if (Array.isArray(parsedQuantities) && parsedQuantities.length > 0) {
+                    setQuantities(
+                        parsedQuantities.map((q) => ({
+                            quantity: q.quantity || q.name || '',
+                            price: q.price ?? '',
+                            mrp: q.mrp ?? '',
+                        }))
+                    );
+                } else {
+                    setQuantities([{ quantity: '', price: '', mrp: '' }]);
+                }
+            } catch (err) {
+                setError(err.message || 'Failed to fetch product details');
+            } finally {
+                setIsLoading(false);
+            }
+        };
 
+        fetchProduct();
+    }, [id]);
 
-                
-                  <button className='bg-red-500 shadow-md hover:shadow-red-500/50 hover:bg-red-600 text-white mt-4 
-                  font-bold px-4 py-2 rounded-md' 
-                  >
-                  <Dialog
-                     className='bg-red-500 shadow-md hover:shadow-red-500/50 hover:bg-red-600 text-white mt-4 
-                     font-bold px-4 py-2 rounded-md' 
-                  >
-                    <DialogTrigger>Delete Product</DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Are you absolutely sure?</DialogTitle>
-                        <DialogDescription>
-                          This action cannot be undone. This will permanently delete This Product
-                          
-                        </DialogDescription>
-                        <div className='flex flex-row justify-between items-center'>                       
-                          <DialogClose asChild>
-                            <button className='bg-red-500 shadow-md hover:shadow-red-500/50 hover:bg-red-600 text-white mt-4 
-                            font-bold px-4 py-2 rounded-md' 
-                            > Cancel
-                            </button>                        
-                          </DialogClose>  
-                          <button className='bg-green-500 shadow-md hover:shadow-green-500/50 hover:bg-green-600 text-white mt-4 
-                          font-bold px-4 py-2 rounded-md' 
-                          onClick={()=>{
-                            handleDelete(product?._id)
-                          }}
-                          >Confirm</button> 
+    const handleAddQuantity = () => {
+        setQuantities([...quantities, { quantity: '', price: '', mrp: '' }]);
+    };
 
-                        </div>
-                      </DialogHeader>
-                    </DialogContent>
-                  </Dialog>
-                  </button> 
-                      {
-                        (success) ? (
-                          <div className='text-center'>
-                            <p className='mt-4 text-green-600'>{success}</p>
-                          </div>
-                        ):
-                        (error) ? (
-                          <div className='text-center'>
-                            <p className='mt-4 text-red-600'>{error}</p>
-                          </div>
-                        ) :
-                        <div>
-                          <h1>
-                            {error}
-                          </h1>
-                        </div>
-                      }
+    const handleRemoveQuantity = (index) => {
+        const newQuantities = quantities.filter((_, i) => i !== index);
+        setQuantities(newQuantities);
+    };
 
-            </div>
-             
+    const handleQuantityChange = (index, field, value) => {
+        const newQuantities = [...quantities];
+        newQuantities[index][field] = value;
+        setQuantities(newQuantities);
+    };
 
-            </div>  
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsSaving(true);
+        setSuccess('');
+        setError('');
 
-            
+        try {
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('quantities', JSON.stringify(quantities));
 
-          )
+            await updateProduct(formData, id);
+
+            setSuccess('Product updated successfully!');
+        } catch (err) {
+            setError(err.message || 'Failed to update product');
+        } finally {
+            setIsSaving(false);
         }
-       
+    };
 
-    </div>
-  )
-}
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-[400px]">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                    <p className="text-gray-500 font-medium">Loading product...</p>
+                </div>
+            </div>
+        );
+    }
 
-export default EditProduct
+    return (
+        <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow mt-6 relative z-10">
+            {/* Back button */}
+            <button
+                onClick={() => navigate('/admin/edit-products')}
+                className="flex items-center gap-1 text-sm text-gray-500 hover:text-indigo-600 mb-4 transition-colors"
+            >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Back to Products
+            </button>
+
+            <h2 className="text-2xl font-bold mb-6 text-gray-800">Edit Product</h2>
+
+            {/* Error */}
+            {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm font-medium">
+                    {error}
+                </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-6 relative z-20">
+                <div>
+                    <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                        Product Name
+                    </label>
+                    <Input
+                        type="text"
+                        id="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 bg-white text-black"
+                        placeholder="e.g. Premium CBD Oil"
+                    />
+                </div>
+
+                <div>
+                    <div className="flex justify-between items-center mb-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                            Quantities and Prices
+                        </label>
+                        <button
+                            type="button"
+                            onClick={handleAddQuantity}
+                            className="text-sm text-indigo-600 hover:text-indigo-800 flex items-center gap-1 font-medium bg-indigo-50 px-3 py-1 rounded-md"
+                        >
+                            + Add Quantity Option
+                        </button>
+                    </div>
+
+                    <div className="space-y-3">
+                        {quantities.map((item, index) => (
+                            <div key={index} className="flex gap-4 items-start bg-gray-50 p-4 rounded-md border border-gray-200">
+                                <div className="flex-1">
+                                    <label className="block text-xs text-gray-700 font-semibold mb-1">Quantity (e.g. 10ml, 1kg)</label>
+                                    <Input
+                                        type="text"
+                                        value={item.quantity}
+                                        onChange={(e) => handleQuantityChange(index, 'quantity', e.target.value)}
+                                        required
+                                        placeholder="Quantity"
+                                        className="w-full bg-white text-black border-gray-300"
+                                    />
+                                </div>
+                                <div className="flex-1">
+                                    <label className="block text-xs text-gray-700 font-semibold mb-1">MRP</label>
+                                    <Input
+                                        type="number"
+                                        value={item.mrp}
+                                        onChange={(e) => handleQuantityChange(index, 'mrp', e.target.value)}
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="Original MRP"
+                                        className="w-full bg-white text-black border-gray-300"
+                                    />
+                                </div>
+                                <div className="flex-1">
+                                    <label className="block text-xs text-gray-700 font-semibold mb-1">Selling Price</label>
+                                    <Input
+                                        type="number"
+                                        value={item.price}
+                                        onChange={(e) => handleQuantityChange(index, 'price', e.target.value)}
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="Selling price"
+                                        className="w-full bg-white text-black border-gray-300"
+                                    />
+                                </div>
+                                {quantities.length > 1 && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveQuantity(index)}
+                                        className="mt-6 px-3 py-2 text-red-600 hover:text-red-800 bg-red-100 rounded-md transition-colors font-medium border border-red-200"
+                                    >
+                                        Remove
+                                    </button>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {success && (
+                    <div className="text-green-700 font-medium bg-green-100 p-3 rounded-md border border-green-200">
+                        {success}
+                    </div>
+                )}
+
+                <div className="flex gap-3">
+                    <Button
+                        type="submit"
+                        disabled={isSaving}
+                        className={`flex-1 flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${
+                            isSaving ? 'bg-indigo-400' : 'bg-indigo-600 hover:bg-indigo-700'
+                        } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500`}
+                    >
+                        {isSaving ? 'Saving...' : 'Save Changes'}
+                    </Button>
+                    <Button
+                        type="button"
+                        onClick={() => navigate('/admin/edit-products')}
+                        className="px-6 py-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+                    >
+                        Cancel
+                    </Button>
+                </div>
+            </form>
+        </div>
+    );
+};
+
+export default EditProduct;

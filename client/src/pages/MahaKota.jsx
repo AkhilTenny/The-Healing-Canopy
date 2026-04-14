@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useUserApi } from '@/actions/userApi';
 
 const IndexPage = () => {
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const { getProductByName, createOrder } = useUserApi();
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
-  const [activeQty, setActiveQty] = useState('100g');
+  const [product, setProduct] = useState(null);
+  const [variations, setVariations] = useState([]);
+  const [activeQty, setActiveQty] = useState('');
   const orderDivRef = useRef(null);
 
   const slides = [
@@ -58,6 +62,52 @@ const IndexPage = () => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
+  async function fetchProduct() {
+    try {
+      const productData = await getProductByName('mahakota');
+      setProduct(productData);
+
+      // Parse the quantity data — it's stored as a JSON string inside an array
+      let parsed = [];
+      if (productData.quantity && Array.isArray(productData.quantity)) {
+        productData.quantity.forEach((q) => {
+          if (typeof q === 'string') {
+            try {
+              const items = JSON.parse(q);
+              if (Array.isArray(items)) {
+                parsed.push(...items);
+              } else {
+                parsed.push(items);
+              }
+            } catch { /* ignore parse errors */ }
+          } else if (typeof q === 'object') {
+            parsed.push(q);
+          }
+        });
+      }
+
+      setVariations(parsed);
+      if (parsed.length > 0) {
+        setActiveQty(parsed[0].quantity);
+      }
+    } catch (err) {
+      console.error('Failed to fetch product:', err);
+    }
+  }
+
+  const handleOrderNow = async () => {
+    try {
+      const orderStatus = await createOrder({ item: "mahakota", quantity: activeQty }, null);
+      console.log(orderStatus);
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  useEffect(() => {
+    fetchProduct();
+  }, []);
+
   const navLinks = [
     { name: 'About', href: '#about' },
     { name: 'For Diabetes', href: '#diabetes' },
@@ -66,7 +116,9 @@ const IndexPage = () => {
     { name: 'Order Now', href: '#order' }
   ];
 
-  const qtys = ['50g', '100g', '500g', '1kg'];
+  // Derive the active price from the selected quantity
+  const activeVariation = variations.find(v => v.quantity === activeQty);
+  const activePrice = activeVariation ? activeVariation.price : '';
 
   const benefits = [
     { icon: '💉', title: 'Controls Diabetes', desc: 'Lowers and stabilizes blood sugar levels naturally. Most sought-after benefit in traditional and modern herbal medicine.' },
@@ -161,23 +213,32 @@ const IndexPage = () => {
             <div className='flex flex-col '>
               <div className="text-[1.8rem] flex-col text-white mb-5 flex h-full justify-center items-start
                gap-2" style={{ fontFamily: "'Playfair Display', serif" }}>
-                <div>
-                  <span>Price:</span>
-                  <span className="text-[#F0C060] font-bold text-[2.2rem]">300</span>
-                  <span className="text-base text-[#c8a97a]" style={{ fontFamily: "'Lato', sans-serif" }}>per 100g</span>
-
+                <div className="flex flex-col gap-1">
+                  {activeVariation && activeVariation.mrp && Number(activeVariation.mrp) > Number(activePrice) && (
+                    <div className="flex items-center gap-3">
+                      <span className="text-[#888] text-[1.1rem] line-through">₹{activeVariation.mrp}</span>
+                      <span className="bg-[#2D5A1B] text-white text-xs font-bold px-2.5 py-1 rounded-full tracking-wide">
+                        {Math.round(((activeVariation.mrp - activePrice) / activeVariation.mrp) * 100)}% OFF
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-[#F0C060] font-bold text-[2.2rem]">₹{activePrice || '—'}</span>
+                    {activeQty && <span className="text-base text-[#c8a97a]" style={{ fontFamily: "'Lato', sans-serif" }}>per {activeQty}</span>}
+                  </div>
                 </div>
 
                 <div className="mb-9">
                   <span className="block text-[#c8a97a] text-[0.9rem] mb-3 uppercase tracking-wide">Quantity:</span>
                   <div className="flex justify-start gap-4 flex-wrap">
-                    {qtys.map(qty => (
+                    {variations.map((v) => (
                       <button
-                        key={qty}
-                        onClick={() => setActiveQty(qty)}
-                        className={`bg-transparent border border-[#C8932A] px-6 py-2 rounded-full text-sm font-bold cursor-pointer transition-all duration-300 ${activeQty === qty ? 'bg-[#C8932A] text-[#1A1208]' : 'text-[#F0C060] hover:bg-[#C8932A] hover:text-[#1A1208]'}`}
+                        key={v.quantity}
+                        onClick={() => setActiveQty(v.quantity)}
+                        className={`bg-transparent border border-[#C8932A] text-lg px-6 py-2 rounded-full  font-bold cursor-pointer transition-all duration-300 hover:bg-[#1A1208] ] ${activeQty === v.quantity ? 'bg-[#9e5900] hover:bg-[#9e5900] text-[#000000] text-3xl' : 'hover:text-[#F0C060'}`}
                       >
-                        {qty}
+                        {v.quantity}
+                        {console.log(activeQty)}
                       </button>
                     ))}
                   </div>
@@ -185,7 +246,7 @@ const IndexPage = () => {
 
 
                 <div ref={orderDivRef} className="w-full lg:w-[500px] flex justify-center lg:justify-start">
-                  <a href="#order" className="inline-block bg-transparent border-2 border-[#C8932A] text-[#F0C060] font-bold text-lg px-12 py-3.5 rounded-full no-underline tracking-wide transition-all duration-300 hover:bg-[#C8932A] hover:text-[#1A1208] hover:shadow-[0_0_20px_rgba(200,147,42,0.4)]">
+                  <a onClick={handleOrderNow} className="inline-block bg-transparent border-2 border-[#C8932A] text-[#F0C060] font-bold text-lg px-12 py-3.5 rounded-full no-underline tracking-wide transition-all duration-300 hover:bg-[#C8932A] hover:text-[#1A1208] hover:shadow-[0_0_20px_rgba(200,147,42,0.4)]">
                     Order Now
                   </a>
                 </div>

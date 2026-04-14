@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useAdminApi } from '@/actions/adminApi';
 
 const RegisterProduct = () => {
+    const { addProduct } = useAdminApi();
     const [name, setName] = useState('');
-    const [quantities, setQuantities] = useState([{ quantity: '', price: '' }]);
+    const [quantities, setQuantities] = useState([{ quantity: '', price: '', mrp: '' }]);
     const [isLoading, setIsLoading] = useState(false);
     const [success, setSuccess] = useState('');
 
     const handleAddQuantity = () => {
-        setQuantities([...quantities, { quantity: '', price: '' }]);
+        setQuantities([...quantities, { quantity: '', price: '', mrp: '' }]);
     };
 
     const handleRemoveQuantity = (index) => {
@@ -27,22 +29,31 @@ const RegisterProduct = () => {
         e.preventDefault();
         setIsLoading(true);
         setSuccess('');
-        
-        // Mock save for now
-        console.log({ name, quantities });
-        
-        setTimeout(() => {
-            setIsLoading(false);
+
+        try {
+            const formData = new FormData();
+            formData.append('name', name);
+            // Assuming quantities needs to be sent as a stringified JSON array
+            formData.append('quantities', JSON.stringify(quantities));
+            
+            await addProduct(formData);
+            
             setSuccess('Product registered successfully!');
             setName('');
-            setQuantities([{ quantity: '', price: '' }]);
-        }, 1000);
+            setQuantities([{ quantity: '', price: '', mrp: '' }]);
+        } catch (error) {
+            console.error('Error adding product:', error);
+            // Add a simple error message to success or a new error state if preferred, 
+            // but for now logging to console to keep it simple.
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
         <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow mt-6 relative z-10">
             <h2 className="text-2xl font-bold mb-6 text-gray-800">Register Product Variations</h2>
-            
+
             <form onSubmit={handleSubmit} className="space-y-6 relative z-20">
                 <div>
                     <label htmlFor="name" className="block text-sm font-medium text-gray-700">
@@ -88,7 +99,20 @@ const RegisterProduct = () => {
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <label className="block text-xs text-gray-700 font-semibold mb-1">Price</label>
+                                    <label className="block text-xs text-gray-700 font-semibold mb-1">MRP</label>
+                                    <Input
+                                        type="number"
+                                        value={item.mrp}
+                                        onChange={(e) => handleQuantityChange(index, 'mrp', e.target.value)}
+                                        required
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="Original MRP"
+                                        className="w-full bg-white text-black border-gray-300"
+                                    />
+                                </div>
+                                <div className="flex-1">
+                                    <label className="block text-xs text-gray-700 font-semibold mb-1">Selling Price</label>
                                     <Input
                                         type="number"
                                         value={item.price}
@@ -96,7 +120,7 @@ const RegisterProduct = () => {
                                         required
                                         min="0"
                                         step="0.01"
-                                        placeholder="Price in valid currency"
+                                        placeholder="Selling price"
                                         className="w-full bg-white text-black border-gray-300"
                                     />
                                 </div>
@@ -123,9 +147,8 @@ const RegisterProduct = () => {
                 <Button
                     type="submit"
                     disabled={isLoading}
-                    className={`w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${
-                        isLoading ? 'bg-indigo-400' : 'bg-indigo-600 hover:bg-indigo-700'
-                    } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500`}
+                    className={`w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white ${isLoading ? 'bg-indigo-400' : 'bg-indigo-600 hover:bg-indigo-700'
+                        } focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500`}
                 >
                     {isLoading ? 'Registering...' : 'Register Product'}
                 </Button>

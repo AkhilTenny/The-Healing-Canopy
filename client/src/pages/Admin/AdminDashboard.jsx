@@ -76,11 +76,18 @@ const AdminDashboard = () => {
                     <p className="text-gray-600">Manage your store orders with excel sheets</p>
                 </button> */}
                 <button
-                    onClick={() => navigate('/admin/add-coupon')}
+                    onClick={() => navigate('/admin/register-product')}
                     className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
                 >
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Register Product</h2>
-                    <p className="text-gray-600">Register products with to your Store</p>
+                    <p className="text-gray-600">Register products to your Store</p>
+                </button>
+                <button
+                    onClick={() => navigate('/admin/edit-products')}
+                    className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
+                >
+                    <h2 className="text-xl font-semibold text-gray-900 mb-2">Edit Product</h2>
+                    <p className="text-gray-600">Edit products in your Store</p>
                 </button>
 
                 <FastTwoApiBallanceButton />

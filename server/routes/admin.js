@@ -5,42 +5,42 @@ const jwt = require('jsonwebtoken');
 const multer = require('multer');
 const path = require('path');
 const fastTwoApiBaseUrl = "https://www.fast2sms.com";
-const fastTwoApiKey = process.env.FAST_TWO_SMS_API_KEY; 
+const fastTwoApiKey = process.env.FAST_TWO_SMS_API_KEY;
 const fs = require('fs');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const adminHelper = require('../helper/adminHelper');
 const userHelper = require("../helper/userHelper")
-const crypto = require('crypto'); 
+const crypto = require('crypto');
 const Order = require('../models/Order');
 const Coupon = require('../models/Coupon');
 const winston = require("winston");
-const { combine,timestamp,json,errors} = winston.format;
+const { combine, timestamp, json, errors } = winston.format;
 const DailyRotateFile = require('winston-daily-rotate-file');
 
 
 const logger = winston.createLogger({
-    level:"info",
-    format:combine(timestamp(),errors({stack:true}),json()),
-    transports:[
+    level: "info",
+    format: combine(timestamp(), errors({ stack: true }), json()),
+    transports: [
         new DailyRotateFile({
-            filename:path.join("log/admin-%DATE%.log"),
-            datePattern:'DD-MM-YYYY',
-            zippedArchive:true,
+            filename: path.join("log/admin-%DATE%.log"),
+            datePattern: 'DD-MM-YYYY',
+            zippedArchive: true,
             maxFiles: '7d'
         })
     ],
 
-    exceptionHandlers:[
+    exceptionHandlers: [
         new DailyRotateFile({
-            filename:"log/exceptions/exceptionAdmin-%DATE%.log",
-            datePattern:'DD-MM-YYYY',
-            zippedArchive:true,
+            filename: "log/exceptions/exceptionAdmin-%DATE%.log",
+            datePattern: 'DD-MM-YYYY',
+            zippedArchive: true,
             maxFiles: '7d'
         })
     ],
 
-    metadata:{service:"admin route service"}
+    metadata: { service: "admin route service" }
 })
 
 
@@ -49,25 +49,25 @@ const logger = winston.createLogger({
 
 // Ensure uploads directory exists
 const uploadDir = 'uploads';
-const categoryDir = path.join(uploadDir,"category");
-const backgroundImageDir = path.join(uploadDir,"backgroundImageDir");
-const productImageDir = path.join(uploadDir,"productImageDir");
+const categoryDir = path.join(uploadDir, "category");
+const backgroundImageDir = path.join(uploadDir, "backgroundImageDir");
+const productImageDir = path.join(uploadDir, "productImageDir");
 
 
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
-    
+
 }
-if(!fs.existsSync(categoryDir)){
-    fs.mkdirSync(categoryDir,{recursive:true})
+if (!fs.existsSync(categoryDir)) {
+    fs.mkdirSync(categoryDir, { recursive: true })
 }
 
-if(!fs.existsSync(backgroundImageDir)){
-    fs.mkdirSync(backgroundImageDir,{recursive:true})
+if (!fs.existsSync(backgroundImageDir)) {
+    fs.mkdirSync(backgroundImageDir, { recursive: true })
 }
 
-if(!fs.existsSync(productImageDir)){
-    fs.mkdirSync(productImageDir,{recursive:true})
+if (!fs.existsSync(productImageDir)) {
+    fs.mkdirSync(productImageDir, { recursive: true })
 }
 
 
@@ -76,36 +76,36 @@ if(!fs.existsSync(productImageDir)){
 let imageIndex = 1;
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        if(file.fieldname ==="CategoryImage"){
-            cb(null,categoryDir)
-        }else if(file.fieldname === "backgroundImage"){
+        if (file.fieldname === "CategoryImage") {
+            cb(null, categoryDir)
+        } else if (file.fieldname === "backgroundImage") {
             cb(null, backgroundImageDir);
-        }else if(file.fieldname === "productImages"){
+        } else if (file.fieldname === "productImages") {
             cb(null, productImageDir);
-        }else{
+        } else {
             cb(null, uploadDir);
         }
     },
     filename: function (req, file, cb) {
-        if(file.fieldname === 'backgroundImage'){
+        if (file.fieldname === 'backgroundImage') {
             cb(null, "bg-" + req.cryptoCode + path.extname(file.originalname));
-        }else if(file.fieldname === 'productImages'){
+        } else if (file.fieldname === 'productImages') {
             cb(null, "img-" + imageIndex + "-" + req.cryptoCode + path.extname(file.originalname));
             imageIndex++;
         }
-        else{ 
-            
+        else {
+
             cb(null, Date.now() + path.extname(file.originalname));
         }
     }
 });
 
-const createCryptoCode = (req,res,next) => {
-    try{
+const createCryptoCode = (req, res, next) => {
+    try {
         const cryptoCode = crypto.randomBytes(8).toString('hex');
         req.cryptoCode = cryptoCode;
         next();
-    }catch(err){
+    } catch (err) {
         console.error('Error creating crypto code:', err);
         res.status(500).json({ message: 'Server error' });
     }
@@ -129,7 +129,7 @@ const verifyAdminToken = (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, JWT_SECRET);
-        console.log("decoded:",decoded);
+        console.log("decoded:", decoded);
         req.adminId = decoded.adminId;
         req.adminName = decoded.username;
         next();
@@ -140,8 +140,8 @@ const verifyAdminToken = (req, res, next) => {
 };
 
 
-router.get("/check-admin-token",verifyAdminToken,async (req,res)=>{
-    res.status(200).json({message:'admin is loggedin',status:true});
+router.get("/check-admin-token", verifyAdminToken, async (req, res) => {
+    res.status(200).json({ message: 'admin is loggedin', status: true });
 })
 
 // Admin login
@@ -149,21 +149,21 @@ router.post('/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         const admin = await adminHelper.checkAdmin(username, password);
-        console.log("admin found:",admin)
-        
+        console.log("admin found:", admin)
+
         if (admin) {
             const token = jwt.sign(
-                { 
+                {
                     adminId: admin._id,
-                    username:admin.username
+                    username: admin.username
 
-                 },
+                },
                 JWT_SECRET,
                 { expiresIn: '24h' }
             );
             res.json({ token });
         } else {
-           
+
             res.status(401).json({ message: 'Invalid credentials' });
         }
     } catch (err) {
@@ -183,30 +183,30 @@ router.get('/categories', verifyAdminToken, async (req, res) => {
     }
 });
 
-router.delete("/categories/:id",verifyAdminToken,async(req,res) =>{
+router.delete("/categories/:id", verifyAdminToken, async (req, res) => {
     const id = req.params.id
 
-    try{
-        const products = await  adminHelper.checkProductsOfCategory(id);
-        if(products.length > 0){
-            return res.status(400).json({message:"Already products listed in this category",success:false})
-        }else{
+    try {
+        const products = await adminHelper.checkProductsOfCategory(id);
+        if (products.length > 0) {
+            return res.status(400).json({ message: "Already products listed in this category", success: false })
+        } else {
             await adminHelper.deleteCategory(id);
-            return res.status(200).json({message:"Category deleted successfully" , success: true})
+            return res.status(200).json({ message: "Category deleted successfully", success: true })
         }
 
-    }catch(err){
-        return res.status(400).json({message:err.message})
+    } catch (err) {
+        return res.status(400).json({ message: err.message })
     }
 })
 
 // Add new category
-router.post('/categories', verifyAdminToken,upload.single('CategoryImage'), async (req, res) => {
-    
+router.post('/categories', verifyAdminToken, upload.single('CategoryImage'), async (req, res) => {
+
     try {
 
         const { name, key } = req.body;
-        const category = new Category({ name, key, categoryImage:req.file.path });
+        const category = new Category({ name, key, categoryImage: req.file.path });
         await category.save();
 
         logger.info(`${req.adminName} added category: (${name})`);
@@ -218,209 +218,99 @@ router.post('/categories', verifyAdminToken,upload.single('CategoryImage'), asyn
     }
 });
 
-// Add new product
-router.post('/products', verifyAdminToken, createCryptoCode, upload.fields([
-    { name: 'productImages', maxCount: 3 },
-    { name: 'backgroundImage', maxCount: 1 }
-]), async (req, res) => {
-    
+// Add new productupload.none()
+router.post('/products', verifyAdminToken, upload.none(), async (req, res) => {
+
     try {
-
-        const {
-            name,
-            description,
-            ingredients,
-            mrp,
-            sellingPrice,
-            category
-        } = req.body;
-
-        if (!name || !description || !ingredients || !mrp || !sellingPrice || !category) {
-            return res.status(400).json({ message: 'All fields are required' });
-        }
-
-        if (!req.files || !req.files.productImages || !req.files.backgroundImage) {
-            return res.status(400).json({ message: 'Images are required' });
-        }
-
-        let parsedIngredients;
-        try {
-            parsedIngredients = JSON.parse(ingredients);
-        } catch (err) {
-            console.error('Ingredients parsing error:', err);
-            return res.status(400).json({ message: 'Invalid ingredients format' });
-        }
-
-        const imageUrls = req.files.productImages.map(file => file.path);
-        const backgroundImageUrl = req.files.backgroundImage[0].path;
-        
-        // Assign the crypto code to the productId
-        const productId = req.cryptoCode;
-
-
-
-        const product = new Product({
-            productId:productId,
-            name,
-            description,
-            ingredients: parsedIngredients,
-            mrp: parseFloat(mrp),
-            sellingPrice: parseFloat(sellingPrice),
-            category,
-            images: imageUrls,
-            backgroundImage: backgroundImageUrl
+        const newProduct = new Product({
+            name: req.body.name,
+            quantity: req.body.quantities,
         });
+        await newProduct.save();
+        res.status(201).json(newProduct);
 
-        await product.save();
-        logger.info(`${req.adminName} added product: (${product})`);
-        res.status(201).json(product);
     } catch (err) {
         console.error('Add product error:', err);
-        console.log(err.message , "err.message \n\n");
-        // Clean up uploaded files if product creation fails
-        if (req.files) {
-            Object.values(req.files).flat().forEach(file => {
-                fs.unlink(file.path, (unlinkErr) => {
-                    if (unlinkErr) console.error('Error deleting file:', unlinkErr);
-                });
-            });
-        }
-        res.status(500).json({ 
-            message: 'Failed to create product',
-            error: err.message 
-        });
+        res.status(400).json({ message: err.message });
     }
+
 });
 
-router.get('/products/all-products',verifyAdminToken, async (req, res) => {
-    try{
-        const products = await Product.find().populate('category', 'name');
+router.get('/products/all-products', verifyAdminToken, async (req, res) => {
+    try {
+        const products = await Product.find();
+        console.log("products:", products)
         res.json(products);
-    }catch(err){
+    } catch (err) {
         res.status(500).json({ message: 'Failed to fetch all products' });
     }
- 
+
 });
 
 
-router.post('/edit-product/:id', verifyAdminToken, createCryptoCode, upload.fields([
-    { name: 'images', maxCount: 3 },
-    { name: 'backgroundImage', maxCount: 1 }
-]), async (req, res) => {
+
+
+router.post("/set-top-products", verifyAdminToken, (req, res) => {
+
     try {
-        const { id } = req.params;
-        console.log('Product ID:', id);
-        console.log('Request Body:', req.body);
-        console.log('Request Files:', req.files);
-
-        const {
-            name,
-            description,
-            ingredients,
-            mrp,
-            sellingPrice,
-        } = req.body;
-
-        
-
-        if (!name || !description || !ingredients || !mrp || !sellingPrice ) {
-            return res.status(400).json({ message: 'All fields are required' });
-        }
-
-        let parsedIngredients;
-        try {
-            parsedIngredients = ingredients.split(',');
-        } catch (err) {
-            console.error('Ingredients parsing error:', err);
-            return res.status(400).json({ message: 'Invalid ingredients format' });
-        }
-
-        const updateData = {
-            name,
-            description,
-            ingredients: parsedIngredients,
-            mrp: parseFloat(mrp),
-            sellingPrice: parseFloat(sellingPrice)
-        };
-
-        // Handle image updates if new images are provided
-        if (req.files) {
-            if (req.files.images) {
-                updateData.images = req.files.images.map(file => file.path);
-            }
-            if (req.files.backgroundImage) {
-                updateData.backgroundImage = req.files.backgroundImage[0].path;
-            }
-        }
-
-        const updatedProduct = await Product.findOneAndUpdate(
-            { productId: id },
-            { $set: updateData },
-            { new: true, runValidators: true }
-        ).populate('category', 'name');
-
-
-
-        if (!updatedProduct) {
-            return res.status(404).json({ message: 'Product not found' });
-        }
-        logger.info(`${req.adminName} edited product: (${name})`);
-
-        res.json(updatedProduct);
-    } catch (err) {
-        console.error('Update product error:', err);
-        // Clean up uploaded files if update fails
-        if (req.files) {
-            Object.values(req.files).flat().forEach(file => {
-                fs.unlink(file.path, (unlinkErr) => {
-                    if (unlinkErr) console.error('Error deleting file:', unlinkErr);
-                });
-            });
-        }
-        res.status(500).json({ 
-            message: 'Failed to update product',
-            error: err.message 
-        });
-    }
-});
-
-router.post("/set-top-products",verifyAdminToken, (req,res)=>{
-    
-    try{
         adminHelper.setTopProducts(req.body);
-        res.status(200).json({message:"Top products Changed Successfully."})
-    }catch(err){
+        res.status(200).json({ message: "Top products Changed Successfully." })
+    } catch (err) {
         res.status(500).json({
-            message:"Failed",
-            error:err.message
+            message: "Failed",
+            error: err.message
         })
     }
 
-    res.status(200).json({message:"Top Products have been changed successfuly!"})
+    res.status(200).json({ message: "Top Products have been changed successfuly!" })
 })
 
-router.get("/get-top-products",verifyAdminToken, async (req,res)=>{
-    try{
+router.get("/get-top-products", verifyAdminToken, async (req, res) => {
+    try {
         const topProducts = await adminHelper.getTopProducts();
         res.status(200).json(topProducts);
-    }catch(err){
-        res.status(500).json({message:"Failed to fetch top products"});
+    } catch (err) {
+        res.status(500).json({ message: "Failed to fetch top products" });
     }
 })
 
-router.delete("/delete-product/:id",verifyAdminToken, async (req,res)=>{
-    try{
-        const {id} = req.params;
+router.delete("/delete-product/:id", verifyAdminToken, async (req, res) => {
+    try {
+        const { id } = req.params;
         await adminHelper.deleteProduct(id);
         logger.info(`${req.adminName} deleted product with Id: (${id})`);
 
-        res.status(200).json({message:"Product deleted successfully"});
-    }catch(err){
-        res.status(500).json({message:"Failed to delete product"});
+        res.status(200).json({ message: "Product deleted successfully" });
+    } catch (err) {
+        res.status(500).json({ message: "Failed to delete product" });
     }
 })
 
-router.get('/orders/:status',verifyAdminToken, async (req, res) => {
+router.post("/edit-product/:id", verifyAdminToken, upload.none(), async (req, res) => {
+    try {
+        const { id } = req.params;
+        const updatedProduct = await Product.findByIdAndUpdate(
+            id,
+            {
+                name: req.body.name,
+                quantity: req.body.quantities,
+            },
+            { new: true }
+        );
+
+        if (!updatedProduct) {
+            return res.status(404).json({ message: "Product not found" });
+        }
+
+        logger.info(`${req.adminName} edited product: (${updatedProduct.name})`);
+        res.status(200).json(updatedProduct);
+    } catch (err) {
+        console.error("Edit product error:", err);
+        res.status(500).json({ message: "Failed to update product" });
+    }
+})
+
+router.get('/orders/:status', verifyAdminToken, async (req, res) => {
     try {
         const { status } = req.params;
         const orders = await Order.find({ status: status })
@@ -432,7 +322,7 @@ router.get('/orders/:status',verifyAdminToken, async (req, res) => {
     }
 });
 
-router.get('/orders/time/:status',verifyAdminToken, async (req, res) => {
+router.get('/orders/time/:status', verifyAdminToken, async (req, res) => {
     try {
         const { status } = req.params;
         // const orders = await Order.find({ status: status })
@@ -445,107 +335,107 @@ router.get('/orders/time/:status',verifyAdminToken, async (req, res) => {
     }
 });
 
-router.put('/orders/:id', verifyAdminToken, async (req, res ) => {
-    try{
+router.put('/orders/:id', verifyAdminToken, async (req, res) => {
+    try {
         const { id } = req.params;
         const itemToUpdate = req.body;
-        console.log(itemToUpdate , "itemToUpdate \n\n");
-        const updatedOrder = await Order.findOneAndUpdate({ orderId: id }, { $set: itemToUpdate }, { new: true }); 
+        console.log(itemToUpdate, "itemToUpdate \n\n");
+        const updatedOrder = await Order.findOneAndUpdate({ orderId: id }, { $set: itemToUpdate }, { new: true });
         res.status(200).json(updatedOrder);
-    }catch(err){
+    } catch (err) {
         res.status(500).json({ message: 'Failed to update order' });
     }
 });
 
-router.post('/change-stock-status/:productId',verifyAdminToken,async(req,res)=>{
+router.post('/change-stock-status/:productId', verifyAdminToken, async (req, res) => {
     const productId = req.params.productId;
     const status = req.body.status;
-    try{
-        const product = await Product.findOneAndUpdate({productId:productId},{$set:{stock:status}},{new:true});
-        res.status(200).json({product:product,success:true});
-    }catch(err){
+    try {
+        const product = await Product.findOneAndUpdate({ productId: productId }, { $set: { stock: status } }, { new: true });
+        res.status(200).json({ product: product, success: true });
+    } catch (err) {
         console.log(err);
-        res.status(500).json({message:"status not changed",success:false});
+        res.status(500).json({ message: "status not changed", success: false });
 
     }
 })
 
 
 
-router.put("/order/change-status/:id",verifyAdminToken,async(req,res)=>{
+router.put("/order/change-status/:id", verifyAdminToken, async (req, res) => {
     const status = req.body.status;
-    try{    
-        adminHelper.changeOrderStatus(req.params.id,status);
-        res.status(200).json({message:"Status changed to packed",success:true});
+    try {
+        adminHelper.changeOrderStatus(req.params.id, status);
+        res.status(200).json({ message: "Status changed to packed", success: true });
 
-    }catch(err){
-        res.status(500).json({message:err.message || "Status not changed" , success:false});
+    } catch (err) {
+        res.status(500).json({ message: err.message || "Status not changed", success: false });
     }
 })
 
 router.post('/coupon', verifyAdminToken, async (req, res) => {
-    try{
+    try {
         const coupon = new Coupon(req.body);
 
-        
+
         await coupon.save();
         logger.info(`${req.adminName} added coupon: (${coupon.couponName})`);
 
         res.status(200).json(coupon);
-    }catch(err){
+    } catch (err) {
         res.status(500).json({ message: 'Failed to add coupon' });
     }
 })
 
-router.get("/confirm-email/:orderId",verifyAdminToken,async(req,res)=>{
+router.get("/confirm-email/:orderId", verifyAdminToken, async (req, res) => {
     const orderId = req.params.orderId;
-    console.log("orderId: ",orderId)
-    try{
-        const order =  await Order.findOne({orderId:orderId});
+    console.log("orderId: ", orderId)
+    try {
+        const order = await Order.findOne({ orderId: orderId });
         console.log(order)
-        if(order){
-            userHelper.sentOrderCompletedGmail(order.email,order.items,order.totalAmount,order.orderId,order.awbNumber);
-            res.status(200).json({message:"Gmail sent to user",success:true});
-        }else{
-            res.status(500).json({message:"Order Not Found",success:false})
+        if (order) {
+            userHelper.sentOrderCompletedGmail(order.email, order.items, order.totalAmount, order.orderId, order.awbNumber);
+            res.status(200).json({ message: "Gmail sent to user", success: true });
+        } else {
+            res.status(500).json({ message: "Order Not Found", success: false })
 
         }
-        
-    }catch(err){
-        res.status(500).json({message:"Failed senting Email to user",success:false})
+
+    } catch (err) {
+        res.status(500).json({ message: "Failed senting Email to user", success: false })
     }
-} )
+})
 
 
 
 router.get('/coupon', verifyAdminToken, async (req, res) => {
-    try{
+    try {
         const coupons = await Coupon.find();
         res.status(200).json(coupons);
-    }catch(err){
+    } catch (err) {
         res.status(500).json({ message: 'Failed to fetch coupons' });
     }
 })
 
 router.delete('/coupon/:id', verifyAdminToken, async (req, res) => {
-    try{
+    try {
         const { id } = req.params;
         await Coupon.findByIdAndDelete(id);
         logger.info(`${req.adminName} deleted coupon with id: (${id})`);
 
         res.status(200).json({ message: 'Coupon deleted successfully' });
-    }catch(err){
+    } catch (err) {
         res.status(500).json({ message: 'Failed to delete coupon' });
     }
 })
 
-router.get(`/fast-two-api-wallet-ballance`, verifyAdminToken, async (req,res)=>{
-    try{    
+router.get(`/fast-two-api-wallet-ballance`, verifyAdminToken, async (req, res) => {
+    try {
         const response = await axios.get(`${fastTwoApiBaseUrl}/dev/wallet?authorization=${fastTwoApiKey}`);
-        res.status(200).json({ballance : response.data.wallet,sms_count: response.data.sms_count,success:true});
-        
-    }catch(err){
-        res.status(500).json({message:"failed to fetch wallet data from Fast 2 Api server"});
+        res.status(200).json({ ballance: response.data.wallet, sms_count: response.data.sms_count, success: true });
+
+    } catch (err) {
+        res.status(500).json({ message: "failed to fetch wallet data from Fast 2 Api server" });
     }
 })
 
