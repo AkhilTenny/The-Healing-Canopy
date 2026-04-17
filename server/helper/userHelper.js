@@ -75,121 +75,134 @@ const sentOrderCompletedGmail = async (to, orderItems, totalPrice, orderId, awbN
     items = orderItems.map(item => item.name).join(" ,");
     try {
         await transporter.sendMail({
-            from: '"Orivano Food Products" <orivanofoods@gmail.com>',
-            to: to,
-            subject: "Your order is on the way",
+            from: '"The Healing Canopy" <akhiltenny10@gmail.com>',
+            to: "akhiltenny2007@gmail.com",
+            subject: `New Order of &#8377; ${totalPrice} from The Healing Canopy`,
             html: `
             <!DOCTYPE html>
                 <html>
                 <head>
                     <meta charset="UTF-8" />
-                    <title>Your ORIVANO order is on the way</title>
+                    <title>Someone placed an order of &#8377; ${totalPrice} </title>
                     <style>
                     body {
                         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                        background-color: #fff8e1;
-                        color: #333;
+                        background-color: #fdf6ec;
+                        color: #3e2c1c;
                         margin: 0;
                         padding: 0;
                     }
                     .container {
                         max-width: 600px;
                         margin: 30px auto;
-                        padding: 20px;
+                        padding: 0;
                         background: #ffffff;
-                        border: 1px solid #ffcc80;
-                        box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
-                        border-radius: 10px;
+                        border: 1px solid #c9a96e;
+                        box-shadow: 0 0 15px rgba(139, 90, 43, 0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
                     }
                     .header {
-                        background-color: #d32f2f;
-                        color: #ffffff;
-                        padding: 20px;
-                        border-top-left-radius: 10px;
-                        border-top-right-radius: 10px;
+                        background: linear-gradient(135deg, #5c3a1e 0%, #8b5a2b 50%, #6b3f1f 100%);
+                        color: #f0c060;
+                        padding: 28px 20px;
                         text-align: center;
-                        font-size: 24px;
+                        font-size: 26px;
                         font-weight: bold;
+                        letter-spacing: 1px;
+                    }
+                    .header-subtitle {
+                        font-size: 12px;
+                        color: #d4b07a;
+                        margin-top: 4px;
+                        letter-spacing: 3px;
+                        text-transform: uppercase;
                     }
                     .sub-text {
-                        font-size: 14px;
-                        color: #666;
+                        font-size: 15px;
+                        color: #6b5340;
                         margin-top: 10px;
                         text-align: center;
+                        padding: 16px 20px;
                     }
                     .track-btn {
-                          display: inline-block;
-                            padding: 10px 20px;
-                            background-color: #007bff; /* blue */
-                            color: white;
-                            text-decoration: none;
-                            border-radius: 6px;
-                            font-size: 14px;
-                            font-weight: 500;
-                            border: 1px solid #007bff;
-                            cursor: pointer;
-                        }
-                    .content {
-                        padding: 20px;
-                        text-align: center;
-                        background-color: #fffde7;
+                        display: inline-block;
+                        padding: 12px 28px;
+                        background: linear-gradient(135deg, #8b5a2b, #a0712e);
+                        color: #fff8e1;
+                        text-decoration: none;
                         border-radius: 8px;
-                        margin-top: 10px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        border: none;
+                        cursor: pointer;
+                        letter-spacing: 0.5px;
+                    }
+                    .content {
+                        padding: 24px;
+                        text-align: center;
+                        background-color: #fef9f0;
+                        border-radius: 8px;
+                        margin: 10px 16px;
+                        border: 1px solid #e8d5b8;
                     }
                     .highlight {
-                        color: #d32f2f;
+                        color: #8b5a2b;
                         font-weight: bold;
                     }
                     .footer {
                         text-align: center;
-                        font-size: 14px;
-                        margin-top: 20px;
-                        color: #999;
+                        font-size: 13px;
+                        padding: 20px;
+                        color: #a08060;
+                        background-color: #fdf6ec;
+                        border-top: 1px solid #e8d5b8;
                     }
                     .order-id {
                         margin-top: 20px;
                         font-size: 16px;
-                        background-color: #fff3e0;
                         padding: 10px;
-                        border: 1px dashed #ffa726;
                         display: inline-block;
-                        border-radius: 5px;
-                        color: #d32f2f;
-                        font-weight: bold;
+                        border-radius: 8px;
+                    }
+                    .leaf-divider {
+                        text-align: center;
+                        font-size: 18px;
+                        color: #8b5a2b;
+                        margin: 8px 0;
+                        letter-spacing: 8px;
                     }
                     </style>
                 </head>
                 <body>
                     <div class="container">
-                    <div class="header">Orivano Food Products</div>
+                    <div class="header">
+                        🌿 The Healing Canopy
+                        <div class="header-subtitle">Ayurvedic Wellness</div>
+                    </div>
 
                     <div class="sub-text">
-                        Your order have been procced and we be shipped to you soon!
+                        Order has been placed
                     </div>
+
+                    <div class="leaf-divider">🍃 🍃 🍃</div>
 
                     <div class="content">
                         <p>
-                        Your order for <span class="highlight">${items}</span><br />
-                        for the total price <span class="highlight">&#8377; ${totalPrice}</span> has been confirmed.
+                        An order for <span class="highlight">${items.map}</span><br />
+                        for the total price <span class="highlight">&#8377; ${totalPrice}</span> has been confirmed payment.
                         </p>
 
-                        <div class="order-id">
-                        <a class="track-btn" href='https://www.shipflick.io/shipment/track/embed/${awbNumber}'>Track Order</a>
-                        </div>
                     </div>
                     <div class="content">
-                      <h4 class="sub-text">
-                      Contact us for any concerns: 
-
-                      </h4>
-                      <p>
-                        Phone: +91 89212 42554
+                      <h4 style="margin:0 0 8px;color:#5c3a1e;">Need Help?</h4>
+                      <p style="margin:4px 0;color:#6b5340;">
+                        📞 Phone: +91 89212 42554
                       </p>
-                      <p>Email: orivanofoods@gmail.com</p>
+                      <p style="margin:4px 0;color:#6b5340;">✉️ Email: akhiltenny10@gmail.com</p>
                     </div>
                     <div class="footer">
-                        Thank you for shopping with us!<br />
-                    
+                        🌿 Thank you for choosing natural wellness with The Healing Canopy!<br />
                     </div>
                     </div>
                 </body>
@@ -211,93 +224,119 @@ const sentOrderCompletedGmail = async (to, orderItems, totalPrice, orderId, awbN
 
 }
 
-const sentOrderConfirmationGmail = async (to, orderItems, totalPrice, orderId) => {
-    items = orderItems.map(item => item.name).join(" ,")
+const sentOrderConfirmationGmail = async (to, orderItems, totalPrice, orderId, state) => {
+    items = orderItems.join(" ,")
+    console.log("orderItems", orderItems);
+    console.log("items", items);
+
 
     try {
         await transporter.sendMail({
-            from: '"Orivano Food Products" <orivanofoods@gmail.com>',
+            from: '"The Healing Canopy" <akhiltenny10@gmail.com>',
             to: to,
-            subject: "Your order is confirmed",
+            subject: `🌿 An Order is confirmed from ${state}`,
             html: `<!DOCTYPE html>
                 <html>
                 <head>
                     <meta charset="UTF-8" />
-                    <title>Order Confirmation</title>
+                    <title>Order Confirmation - The Healing Canopy</title>
                     <style>
                     body {
                         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                        background-color: #fff8e1;
-                        color: #333;
+                        background-color: #fdf6ec;
+                        color: #3e2c1c;
                         margin: 0;
                         padding: 0;
                     }
                     .container {
                         max-width: 600px;
                         margin: 30px auto;
-                        padding: 20px;
+                        padding: 0;
                         background: #ffffff;
-                        border: 1px solid #ffcc80;
-                        box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
-                        border-radius: 10px;
+                        border: 1px solid #c9a96e;
+                        box-shadow: 0 0 15px rgba(139, 90, 43, 0.12);
+                        border-radius: 12px;
+                        overflow: hidden;
                     }
                     .header {
-                        background-color: #d32f2f;
-                        color: #ffffff;
-                        padding: 20px;
-                        border-top-left-radius: 10px;
-                        border-top-right-radius: 10px;
+                        background: linear-gradient(135deg, #5c3a1e 0%, #8b5a2b 50%, #6b3f1f 100%);
+                        color: #f0c060;
+                        padding: 28px 20px;
                         text-align: center;
-                        font-size: 24px;
+                        font-size: 26px;
                         font-weight: bold;
+                        letter-spacing: 1px;
+                    }
+                    .header-subtitle {
+                        font-size: 12px;
+                        color: #d4b07a;
+                        margin-top: 4px;
+                        letter-spacing: 3px;
+                        text-transform: uppercase;
                     }
                     .sub-text {
-                        font-size: 14px;
-                        color: #666;
+                        font-size: 15px;
+                        color: #6b5340;
                         margin-top: 10px;
                         text-align: center;
+                        padding: 16px 20px;
                     }
                     .content {
-                        padding: 20px;
+                        padding: 24px;
                         text-align: center;
-                        background-color: #fffde7;
+                        background-color: #fef9f0;
                         border-radius: 8px;
-                        margin-top: 10px;
+                        margin: 10px 16px;
+                        border: 1px solid #e8d5b8;
                     }
                     .highlight {
-                        color: #d32f2f;
+                        color: #8b5a2b;
                         font-weight: bold;
                     }
                     .footer {
                         text-align: center;
-                        font-size: 14px;
-                        margin-top: 20px;
-                        color: #999;
+                        font-size: 13px;
+                        padding: 20px;
+                        color: #a08060;
+                        background-color: #fdf6ec;
+                        border-top: 1px solid #e8d5b8;
                     }
                     .order-id {
                         margin-top: 20px;
                         font-size: 16px;
-                        background-color: #fff3e0;
-                        padding: 10px;
-                        border: 1px dashed #ffa726;
+                        background-color: #fef3e2;
+                        padding: 12px 20px;
+                        border: 1px dashed #c9a96e;
                         display: inline-block;
-                        border-radius: 5px;
-                        color: #d32f2f;
+                        border-radius: 8px;
+                        color: #8b5a2b;
                         font-weight: bold;
+                    }
+                    .leaf-divider {
+                        text-align: center;
+                        font-size: 18px;
+                        color: #8b5a2b;
+                        margin: 8px 0;
+                        letter-spacing: 8px;
                     }
                     </style>
                 </head>
                 <body>
                     <div class="container">
-                    <div class="header">Orivano Food Products</div>
+                    <div class="header">
+                        🌿 The Healing Canopy
+                        <div class="header-subtitle">Ayurvedic Wellness</div>
+                    </div>
 
                     <div class="sub-text">
-                        We will process your order within 1-2 days and will ship it to your address via the best carrier.
+                        We will process your order within 1-2 days and ship it to your address via the best carrier.
                     </div>
+
+                    <div class="leaf-divider">🍃 🍃 🍃</div>
 
                     <div class="content">
                         <p>
-                        Your order for <span class="highlight">${items}</span><br />
+                        An order for <span class="highlight">${items}</span><br />
                         for the total price <span class="highlight">&#8377; ${totalPrice}</span> has been confirmed.
                         </p>
 
@@ -307,19 +346,15 @@ const sentOrderConfirmationGmail = async (to, orderItems, totalPrice, orderId) =
                     </div>
 
                     <div class="content">
-                      <h4 class="sub-text">
-                      contact us for any concerns: 
-
-                      </h4>
-                      <p>
-                        Phone: +91 89212 42554
+                      <h4 style="margin:0 0 8px;color:#5c3a1e;">Need Help?</h4>
+                      <p style="margin:4px 0;color:#6b5340;">
+                        📞 Phone: +91 89212 42554
                       </p>
-                      <p>Email: orivanofoods@gmail.com</p>
+                      <p style="margin:4px 0;color:#6b5340;">✉️ Email: akhiltenny10@gmail.com</p>
                     </div>
 
                     <div class="footer">
-                        Thank you for shopping with us!<br />
-                    
+                        🌿 Thank you for choosing natural wellness with The Healing Canopy!<br />
                     </div>
                     </div>
                 </body>
@@ -349,11 +384,11 @@ const findOutOfStockProducts = async (kart) => {
 const findOrderNo = async (status) => {
     try {
         const order = await Order.findOne({ status: status }).sort({ createdAt: -1 }).exec();
-        console.log("order", order);
-        if (!order.orderNo) {
-            return 0;
+        console.log("findOrder", order);
+        if (!order) {
+            return 1;
         } else {
-            return order.orderNo;
+            return order.orderNo + 1;
         }
     } catch (error) {
         throw new Error(error.message || "error occured while find the previous order's siNo");

@@ -1,8 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useUserApi } from '../actions/userApi';
 
 const Home = () => {
   const [scrolled, setScrolled] = useState(false);
+  const [products, setProducts] = useState([]);
+  const { getProducts } = useUserApi();
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await getProducts();
+
+        setProducts(data);
+      } catch (err) {
+        console.error("Failed to load products", err);
+      }
+    };
+    fetchProducts();
+  }, []);
+  console.log(products)
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -22,7 +39,7 @@ const Home = () => {
 
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     return () => document.querySelectorAll('.reveal').forEach(el => observer.unobserve(el));
-  }, []);
+  }, [products]);
 
   return (
     <div className="bg-[#FBF8F1] text-[#2C3B2E] font-sans antialiased overflow-x-hidden min-h-screen">
@@ -161,30 +178,39 @@ const Home = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {[
-            { tag: "Adaptogen", name: "Ashwagandha Root Extract", price: "$28.00", img: "https://images.unsplash.com/photo-1611078500204-62e5352eb9ce?q=80&w=600&auto=format&fit=crop" },
-            { tag: "Immunity", name: "Wildcrafted Elderberry", price: "$34.00", img: "https://images.unsplash.com/photo-1596485078590-fde5bc63fb34?q=80&w=600&auto=format&fit=crop" },
-            { tag: "Vitality", name: "Dried Mahkota Dewa", price: "$22.00", img: "https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=600&auto=format&fit=crop", link: "/mahakota" }
-          ].map((prod, i) => (
-            <div key={prod.name} className="group reveal opacity-0 translate-y-10 transition-all duration-1000" style={{ transitionDelay: `${i * 150}ms` }}>
-              <div className="bg-white rounded-[2rem] p-6 shadow-[0_4px_20px_rgba(20,40,26,0.05)] hover:shadow-[0_15px_40px_rgba(20,40,26,0.1)] transition-all duration-500 h-full flex flex-col">
-                <Link to={prod.link || "#"} className="relative w-full h-72 mb-6 rounded-2xl overflow-hidden bg-[#FBF8F1] block group-hover:-translate-y-2 transition-transform duration-500">
-                  <img src={prod.img} alt={prod.name} className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-in-out" />
-                  <span className="absolute top-4 left-4 bg-[#14281A] text-[#FBF8F1] text-[10px] uppercase tracking-widest px-4 py-1.5 rounded-full z-20 shadow-sm">{prod.tag}</span>
-                </Link>
-                <div className="flex flex-col flex-grow">
-                  <Link to={prod.link || "#"} className="font-serif font-bold text-xl text-[#14281A] mb-3 hover:text-[#C17A4D] transition-colors">{prod.name}</Link>
-                  <p className="text-sm text-[#4A5D4E] mb-6 flex-grow">Sustainably sourced and gently processed to retain maximum healing benefits.</p>
-                  <div className="flex justify-between items-center mt-auto border-t border-[#FBF8F1] pt-4">
-                    <span className="text-[#C17A4D] font-bold text-xl">{prod.price}</span>
-                    <button className="bg-transparent border border-[#14281A] text-[#14281A] hover:bg-[#14281A] hover:text-[#FBF8F1] px-6 py-2.5 rounded-full text-sm font-bold transition-colors">
-                      Add to Cart
-                    </button>
+          {products && products.length > 0 ? products.slice(0, 3).map((prod, i) => {
+            const price = prod.quantity && prod.quantity.length > 0 ? prod.quantity[0].price : prod.sellingPrice;
+            const imgUrl = prod.images && prod.images.length > 0
+              ? `/api/${prod.images[0]}`
+              : "productsPhotos/product-image.png";
+
+            return (
+              <Link to={`/mahakota`} className="relative w-full mb-6 rounded-[2rem] overflow-hidden bg-[#FBF8F1] block group-hover:-translate-y-2 transition-transform duration-500">
+
+                <div key={prod._id || prod.productId || prod.name} className="group reveal opacity-0 translate-y-10 transition-all duration-1000" style={{ transitionDelay: `${i * 150}ms` }}>
+                  <div className="bg-white rounded-[2rem] p-6 shadow-[0_4px_20px_rgba(20,40,26,0.05)] hover:shadow-[0_15px_40px_rgba(20,40,26,0.1)] transition-all duration-500 h-full flex flex-col">
+                    <div className='w-full h-[20rem] overflow-hidden rounded-2xl'>
+                      <img src={imgUrl} alt={prod.name} className="w-full h-full object-cover rounded-2xl mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-in-out" />
+                    </div>
+                    <span className="absolute top-4 left-4 bg-[#14281A] text-[#FBF8F1] text-[10px] uppercase tracking-widest px-4 py-1.5 rounded-full z-20 shadow-sm">{"Wellness"}</span>
+                    <div className="flex flex-col flex-grow">
+                      <Link to={`/mahakota`} className="font-serif font-bold text-xl text-[#14281A] mb-3 hover:text-[#C17A4D] mt-4 transition-colors">{prod.name}</Link>
+                      <p className="text-sm text-[#4A5D4E] mb-6 flex-grow">Sustainably sourced and gently processed to retain maximum healing benefits.</p>
+                      <div className="flex justify-between items-center mt-auto border-t border-[#FBF8F1] pt-4">
+                        <span className="text-[#C17A4D] font-bold text-xl">From &#8377;{price}</span>
+                        <Link to="/mahakota" className="bg-transparent border border-[#14281A] text-[#14281A] hover:bg-[#14281A] hover:text-[#FBF8F1] px-6 py-2.5 rounded-full text-sm font-bold transition-colors">
+                          Add to Cart
+                        </Link>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              </Link>
+
+            );
+          }) : (
+            <p className="text-center text-[#4A5D4E] col-span-3">No products found.</p>
+          )}
         </div>
       </section>
 
@@ -199,19 +225,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Newsletter */}
-      <section className="py-24 px-6 bg-[#FBF8F1]">
-        <div className="max-w-3xl mx-auto text-center reveal opacity-0 translate-y-10 transition-all duration-1000">
-          <h2 className="text-3xl md:text-5xl font-serif font-bold text-[#14281A] mb-5">Join the Canopy</h2>
-          <p className="text-[#4A5D4E] text-lg mb-10">Subscribe to receive exclusive botanical wisdom, holistic wellness tips, and early access to fresh harvests.</p>
-          <form className="flex flex-col sm:flex-row gap-4 justify-center" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Enter your email address" className="px-8 py-4 rounded-full bg-white border border-[#D1D9D3] w-full sm:w-[60%] focus:outline-none focus:border-[#C17A4D] focus:ring-1 focus:ring-[#C17A4D] transition-all shadow-sm" required />
-            <button type="submit" className="bg-[#14281A] hover:bg-[#C17A4D] text-[#FBF8F1] px-10 py-4 rounded-full font-bold tracking-wide transition-colors whitespace-nowrap shadow-md hover:shadow-lg hover:-translate-y-0.5">
-              Subscribe
-            </button>
-          </form>
-        </div>
-      </section>
+
 
       {/* Footer */}
       <footer className="bg-[#14281A] text-[#D1D9D3] pt-20 pb-10 px-6 md:px-12">

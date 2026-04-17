@@ -14,33 +14,33 @@ import {
 } from "@/components/ui/dialog"
 
 function FastTwoApiBallanceButton() {
-  const [data,setdata] = useState({
-    ballance:null,
-    smsCount:null
+  const [data, setdata] = useState({
+    ballance: null,
+    smsCount: null
   });
   const { fastTwoApiWalletBallance } = useAdminApi();
 
-  async function getWalletBallance(){
-    try{
+  async function getWalletBallance() {
+    try {
       const response = await fastTwoApiWalletBallance();
       setdata(response)
-      
-    }catch(err){
-      
-    } 
+
+    } catch (err) {
+
+    }
   }
   return (
 
-   
-      <Dialog>
-       <form>
+
+    <Dialog>
+      <form>
         <DialogTrigger
-            
-            asChild
+
+          asChild
         >
           <button
-            onClick={ getWalletBallance }
-            className="p-6 bg-white rounded-lg w-full shadow-md hover:shadow-lg transition-shadow duration-200"
+            onClick={getWalletBallance}
+            className="p-6 bg-white hover:bg-gray-300 rounded-lg w-full hover:scale-110 transition-transform duration-300 shadow-md hover:shadow-lg transition-shadow duration-200"
 
           >
             <h2 className="text-xl font-semibold text-gray-900 mb-2">Fast2Api Balance</h2>
@@ -70,7 +70,7 @@ function FastTwoApiBallanceButton() {
       </form>
     </Dialog>
 
-     
+
 
   )
 }

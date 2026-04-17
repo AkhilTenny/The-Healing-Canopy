@@ -244,7 +244,7 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
   logger.info(`got a payment success api call`, { orderId: orderId });
 
   try {
-    const order = await Order.findOne({ orderId: orderId, paymentId: razorpay_order_id });
+    const order = await Order.findOne({ orderId: orderId, paymentId: razorpay_order_id }).populate("addressId");
     if (!order) {
       return res.status(404).json({ message: "Order Not Found" });
     }
@@ -257,6 +257,7 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
     // if (order.shippingCharges != 0) {
     //   order.totalAmount = order.totalAmount + order.shippingCharges;
     // }
+
 
     // Create the signature verification string
     const body = razorpay_order_id + "|" + razorpay_payment_id;
@@ -274,9 +275,10 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
       return res.status(400).json({ message: "Invalid Signature" });
     }
 
+    const OrderNumber = await userHelper.findOrderNo("Confirmed");
+
     // Update order status
-    previousOrderNo = await userHelper.findOrderNo("Confirmed");
-    order.orderNo = previousOrderNo + 1;
+    order.orderNo = OrderNumber;
     order.paymentStatus = "Success";
     order.status = "Confirmed";
 
@@ -285,19 +287,20 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
 
 
     //add the coupon to the usedBy array
-    const coupon = await Coupon.findOne({ couponName: order.coupon });
-    if (coupon) {
-      coupon.usedBy.push(order.phone);
-      await coupon.save();
-    }
+    // const coupon = await Coupon.findOne({ couponName: order.coupon });
+    // if (coupon) {
+    //   coupon.usedBy.push(order.phone);
+    //   await coupon.save();
+    // }
 
     //sent confirmation mail
     try {
 
-      await userHelper.sentOrderConfirmationGmail(order.email, order.items, order.totalAmount, order.orderId);
+      await userHelper.sentOrderConfirmationGmail(order.email, order.items, order.totalAmount, order.orderId, order.addressId.state);
       logger.info("successfully send order confirmation email to customer", { orderId: orderId });
 
     } catch (err) {
+      console.log(err)
       logger.error(`error occured while senting order confirmation email to user`, {
         orderId: orderId
       })

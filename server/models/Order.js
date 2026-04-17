@@ -77,9 +77,7 @@ const orderSchema = new mongoose.Schema({
 
 })
 
-orderSchema.plugin(AutoIncrement, {
-    inc_field: 'orderNo',
-});
+
 
 
 const orderModel = mongoose.model('Order', orderSchema)
