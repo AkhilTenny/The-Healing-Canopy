@@ -1,0 +1,8 @@
+{"level":"info","message":"Manavalan tried to proceed for payment ","orderId":"b0427ceb-bdd8-4f5a-8313-abbefa4e1d76","timestamp":"2026-04-17T07:45:30.433Z"}
+{"level":"info","message":"got a payment success api call","orderId":"b0427ceb-bdd8-4f5a-8313-abbefa4e1d76","timestamp":"2026-04-17T07:45:58.788Z"}
+{"level":"error","message":"error occured while senting order confirmation email to user","orderId":"b0427ceb-bdd8-4f5a-8313-abbefa4e1d76","timestamp":"2026-04-17T07:46:00.611Z"}
+{"level":"info","message":"payment signature verified successfully","orderId":"b0427ceb-bdd8-4f5a-8313-abbefa4e1d76","timestamp":"2026-04-17T07:46:00.611Z"}
+{"level":"info","message":"Akhil K Tenny tried to proceed for payment ","orderId":"b44987ca-39af-4f6d-bfb0-6ee534cc510b","timestamp":"2026-04-17T08:45:03.320Z"}
+{"level":"info","message":"got a payment success api call","orderId":"b44987ca-39af-4f6d-bfb0-6ee534cc510b","timestamp":"2026-04-17T08:45:27.025Z"}
+{"level":"error","message":"error occured while senting order confirmation email to user","orderId":"b44987ca-39af-4f6d-bfb0-6ee534cc510b","timestamp":"2026-04-17T08:45:29.080Z"}
+{"level":"info","message":"payment signature verified successfully","orderId":"b44987ca-39af-4f6d-bfb0-6ee534cc510b","timestamp":"2026-04-17T08:45:29.080Z"}

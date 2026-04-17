@@ -65,7 +65,10 @@ const Home = () => {
 
       <nav className="fixed top-0 w-full z-50 bg-[#1A1208]/95 backdrop-blur-md py-3.5 px-5 md:px-10 flex justify-between items-center border-b border-[#C8932A]">
         <div className="text-[#F0C060] text-xl md:text-2xl font-bold tracking-wide" style={{ fontFamily: "'Playfair Display', serif" }}>
-          The Healing Canopy
+          <div className='flex flex-row justify-center items-center'>
+            <img src="/Logo.png" alt="" className='w-14' />
+            <h1 className='text-2xl text-center ml-2'> The Healing Canopy</h1>
+          </div>
         </div>
         <div className="hidden md:flex gap-8 items-center">
 

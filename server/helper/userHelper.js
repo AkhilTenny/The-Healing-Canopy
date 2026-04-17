@@ -47,7 +47,6 @@ const findAndSaveAddress = async (address, phone) => {
         }
     }
     const newAddress = await addAddress(address, phone);
-    console.log("new address added", newAddress);
     return newAddress;
 };
 
@@ -350,13 +349,14 @@ const findOutOfStockProducts = async (kart) => {
 const findOrderNo = async (status) => {
     try {
         const order = await Order.findOne({ status: status }).sort({ createdAt: -1 }).exec();
+        console.log("order", order);
         if (!order.orderNo) {
             return 0;
         } else {
             return order.orderNo;
         }
     } catch (error) {
-        throw new Error(err.message || "error occured while find the previous order's siNo");
+        throw new Error(error.message || "error occured while find the previous order's siNo");
     }
 }
 

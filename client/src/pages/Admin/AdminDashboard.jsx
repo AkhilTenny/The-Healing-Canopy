@@ -89,6 +89,13 @@ const AdminDashboard = () => {
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Edit Product</h2>
                     <p className="text-gray-600">Edit products in your Store</p>
                 </button>
+                <button
+                    onClick={() => navigate('/admin/manage-orders')}
+                    className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
+                >
+                    <h2 className="text-xl font-semibold text-gray-900 mb-2">Manage Orders</h2>
+                    <p className="text-gray-600">Manage your store orders</p>
+                </button>
 
                 <FastTwoApiBallanceButton />
 

@@ -159,16 +159,16 @@ router.post('/proceedToPay/:orderId',
       }
       let totalAmount = order.totalAmount;
 
-      if (order.coupon) {
-        const coupon = await Coupon.findOne({ couponName: order.coupon });
-        if (!coupon) {
-          return res.status(404).json({ message: "Coupon Not Found" })
-        }
-        totalAmount = totalAmount - (order.totalAmount * coupon.discountPercentage / 100);
-      }
-      if (order.shippingCharges != 0) {
-        totalAmount = totalAmount + order.shippingCharges;
-      }
+      // if (order.coupon) {
+      //   const coupon = await Coupon.findOne({ couponName: order.coupon });
+      //   if (!coupon) {
+      //     return res.status(404).json({ message: "Coupon Not Found" })
+      //   }
+      //   totalAmount = totalAmount - (order.totalAmount * coupon.discountPercentage / 100);
+      // }
+      // if (order.shippingCharges != 0) {
+      //   totalAmount = totalAmount + order.shippingCharges;
+      // }
 
       const options = {
         amount: Math.round(totalAmount * 100),
@@ -250,13 +250,13 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
     }
 
     //update total price:
-    if (order.coupon) {
-      const coupon = await Coupon.findOne({ couponName: order.coupon });
-      order.totalAmount = order.totalAmount - (order.totalAmount * coupon.discountPercentage / 100);
-    }
-    if (order.shippingCharges != 0) {
-      order.totalAmount = order.totalAmount + order.shippingCharges;
-    }
+    // if (order.coupon) {
+    //   const coupon = await Coupon.findOne({ couponName: order.coupon });
+    //   order.totalAmount = order.totalAmount - (order.totalAmount * coupon.discountPercentage / 100);
+    // }
+    // if (order.shippingCharges != 0) {
+    //   order.totalAmount = order.totalAmount + order.shippingCharges;
+    // }
 
     // Create the signature verification string
     const body = razorpay_order_id + "|" + razorpay_payment_id;
@@ -308,8 +308,8 @@ router.post('/paymentSuccess/:orderId', async (req, res) => {
     res.status(200).json({ message: "Payment Success" });
   } catch (error) {
 
-    logger.error(`payment varification failed`, { orderId: orderId });
-
+    logger.error(`payment verification failed`, { orderId: orderId });
+    console.log(error)
     res.status(500).json({ message: "Payment verification failed", success: false, error: error });
   }
 });

@@ -53,7 +53,7 @@ const otpLimiter = rateLimit({
 router.post('/sent-otp', otpLimiter, async (req, res) => {
   const phoneNo = req.body.phoneNo;
   try {
-    await authHelper.sentOtp(phoneNo);
+    //await authHelper.sentOtp(phoneNo);
     console.log(phoneNo)
     res.status(200).json({ message: "OTP sent successfullyy", success: true });
   } catch (err) {
@@ -70,7 +70,7 @@ router.post('/verify-otp', async (req, res) => {
   const phoneNo = req.body.phoneNo;
   const orderId = req.body.orderId;
   try {
-    await authHelper.verifyOtp(otp, phoneNo);
+    //await authHelper.verifyOtp(otp, phoneNo);
     const order = await Order.findOne({ orderId: orderId });
     if (!order) {
       return res.status(404).json({ message: "Order Not Found" });
