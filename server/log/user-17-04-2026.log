@@ -52,3 +52,7 @@
 {"level":"info","message":"got a payment success api call","orderId":"dfef6908-3eca-4bbe-9a9e-2b603db74306","timestamp":"2026-04-17T11:38:11.258Z"}
 {"level":"info","message":"successfully send order confirmation email to customer","orderId":"dfef6908-3eca-4bbe-9a9e-2b603db74306","timestamp":"2026-04-17T11:38:14.823Z"}
 {"level":"info","message":"payment signature verified successfully","orderId":"dfef6908-3eca-4bbe-9a9e-2b603db74306","timestamp":"2026-04-17T11:38:14.823Z"}
+{"level":"info","message":"Akhil K Tenny tried to proceed for payment ","orderId":"40d193ee-b31e-48f2-8b22-7c92d33ed071","timestamp":"2026-04-17T13:14:50.844Z"}
+{"level":"info","message":"got a payment success api call","orderId":"40d193ee-b31e-48f2-8b22-7c92d33ed071","timestamp":"2026-04-17T13:15:14.379Z"}
+{"level":"info","message":"successfully send order confirmation email to customer","orderId":"40d193ee-b31e-48f2-8b22-7c92d33ed071","timestamp":"2026-04-17T13:15:18.363Z"}
+{"level":"info","message":"payment signature verified successfully","orderId":"40d193ee-b31e-48f2-8b22-7c92d33ed071","timestamp":"2026-04-17T13:15:18.364Z"}
