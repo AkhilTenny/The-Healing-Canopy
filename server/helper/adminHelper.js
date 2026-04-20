@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const topProductsModel = require('../models/TopProducts');
 const Product = require('../models/Product');
 const Order = require("../models/Order");
+const Track = require("../models/Track")
 const Category = require('../models/Category');
 
 const adminModel = mongoose.model('admin', {}, "admin");
@@ -88,6 +89,24 @@ const changeOrderStatus = async (orderId, status) => {
     }
 }
 
+const getUserAnalytics = async () => {
+    try {
+        const userAnalytics = await Track.aggregate(
+            [
+                {
+                    $group: { _id: '$path', count: { $sum: 1 } }
+                },
+                { $sort: { Count: -1 } }
+            ],
+            { maxTimeMS: 60000, allowDiskUse: true }
+        );
+        console.log(userAnalytics)
+        return userAnalytics;
+    } catch (err) {
+        throw new Error(err.message);
+    }
+}
+
 module.exports = {
     checkAdmin,
     setTopProducts,
@@ -96,6 +115,7 @@ module.exports = {
     findOrdersTillToday,
     checkProductsOfCategory,
     changeOrderStatus,
-    deleteCategory
+    deleteCategory,
+    getUserAnalytics
 
 };

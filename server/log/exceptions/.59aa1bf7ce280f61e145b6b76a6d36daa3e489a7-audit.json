@@ -24,6 +24,16 @@
             "date": 1776410862757,
             "name": "log/exceptions/exceptionAdmin-17-04-2026.log",
             "hash": "8f8ae700087b3729faccedcab82c4ef30f4a4b2a198929461e5762043b6df53c"
+        },
+        {
+            "date": 1776456935907,
+            "name": "log/exceptions/exceptionAdmin-18-04-2026.log",
+            "hash": "81b996466617017c18b988dc98f82848111654d44c5519c395bf67b9cb4dffa8"
+        },
+        {
+            "date": 1776669593882,
+            "name": "log/exceptions/exceptionAdmin-20-04-2026.log",
+            "hash": "eb9c3af49e08596f0d5ff0e305f8667c8f7855a3c8b88c5bf48784e5a59de29e"
         }
     ],
     "hashType": "sha256"

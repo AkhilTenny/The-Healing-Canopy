@@ -17,8 +17,6 @@ let connectDB = require('./config/dbConnection')
 
 connectDB();
 
-const session = require('express-session')
-const sessionPassword = process.env.SESSION_SECRET || process.env.EXPRESS_SESSION;
 
 var app = express();
 
@@ -40,13 +38,7 @@ app.use('/api/uploads/productImageDir', express.static(path.join(__dirname, 'upl
 
 app.use(cors());
 
-console.log("env:", sessionPassword)
-app.use(session({
-  secret: sessionPassword,
-  resave: false,
-  saveUninitialized: true,
-  cookie: { maxAge: 24 * 60 * 60 * 1000 } // 1 day
-}))
+
 
 app.use('/', indexRouter);
 app.use('/api/users', usersRouter);

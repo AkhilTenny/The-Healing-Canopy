@@ -274,6 +274,15 @@ export const useAdminApi = () => {
         }
     }
 
+    const getUserAnalytics = async () => {
+        try {
+            const response = await api.get(`/api/admin/user-analytics`, { headers });
+            return response.data;
+        } catch (err) {
+            throw new Error(err.message || "failed to fetch user analytics")
+        }
+    }
+
 
 
     return {
@@ -299,6 +308,7 @@ export const useAdminApi = () => {
         changeOrderStatus,
         changeStock,
         checkAdminToken,
+        getUserAnalytics
     };
 };
 

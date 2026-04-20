@@ -24,6 +24,16 @@
             "date": 1776410862822,
             "name": "log/product-17-04-2026.log",
             "hash": "c2ba5018cd784fc135b87d52e1dd89a166fe9d46a587193e8499afd932998fb1"
+        },
+        {
+            "date": 1776456935987,
+            "name": "log/product-18-04-2026.log",
+            "hash": "560631bf9ff89f4382f8c50e0043a9e523459db2232b1c3afa5c5922f9b666f2"
+        },
+        {
+            "date": 1776669593939,
+            "name": "log/product-20-04-2026.log",
+            "hash": "b7fc5bacfd9024b087c6739143a9f4a8614479c5434aab0874ae2dc39e2a1135"
         }
     ],
     "hashType": "sha256"

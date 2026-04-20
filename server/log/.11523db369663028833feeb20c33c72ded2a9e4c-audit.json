@@ -24,6 +24,16 @@
             "date": 1776410862756,
             "name": "log/admin-17-04-2026.log",
             "hash": "7f2ec54e160d307b09fcea6d28704f8b5d7f1ae5fe40ec732351c13708d202e1"
+        },
+        {
+            "date": 1776456935906,
+            "name": "log/admin-18-04-2026.log",
+            "hash": "456fde56a1d0ba7471fc2391d3acb3913f418b3521a50dcb56b9f8733b555bad"
+        },
+        {
+            "date": 1776669593881,
+            "name": "log/admin-20-04-2026.log",
+            "hash": "0be1b26a78bed06a870e4d5ef6cf6dcc6400670ffd7d75ff41374517045a0e3e"
         }
     ],
     "hashType": "sha256"

@@ -114,6 +114,13 @@ const AdminDashboard = () => {
                     <h2 className="text-xl font-semibold text-gray-900 mb-2">Manage Orders {numberOfNewOrders > 0 ? <span className="text-white bg-red-600 ml-2 rounded-full px-2 py-1 text-sm">{numberOfNewOrders}</span> : ''}</h2>
                     <p className="text-gray-600">Manage your store orders</p>
                 </button>
+                <button
+                    onClick={() => navigate('/admin/user-analytics')}
+                    className="p-6 hover:scale-105 hover:bg-gray-300  transition-transform duration-300 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200"
+                >
+                    <h2 className="text-xl font-semibold text-gray-900 mb-2">User Analytics</h2>
+                    <p className="text-gray-600">View your store's user analytics</p>
+                </button>
 
                 <FastTwoApiBallanceButton />
 

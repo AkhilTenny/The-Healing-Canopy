@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
+import { useNavigate } from "react-router-dom"
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAdminApi } from '@/actions/adminApi';
-
 const RegisterProduct = () => {
     const { addProduct } = useAdminApi();
     const [name, setName] = useState('');
     const [quantities, setQuantities] = useState([{ quantity: '', price: '', mrp: '' }]);
     const [isLoading, setIsLoading] = useState(false);
     const [success, setSuccess] = useState('');
+
+    const navigate = useNavigate();
 
     const handleAddQuantity = () => {
         setQuantities([...quantities, { quantity: '', price: '', mrp: '' }]);
@@ -35,9 +37,9 @@ const RegisterProduct = () => {
             formData.append('name', name);
             // Assuming quantities needs to be sent as a stringified JSON array
             formData.append('quantities', JSON.stringify(quantities));
-            
+
             await addProduct(formData);
-            
+
             setSuccess('Product registered successfully!');
             setName('');
             setQuantities([{ quantity: '', price: '', mrp: '' }]);
@@ -51,7 +53,14 @@ const RegisterProduct = () => {
     };
 
     return (
+
         <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow mt-6 relative z-10">
+            <button
+                onClick={() => navigate('/admin/dashboard')}
+                className="text-gray-500 hover:text-gray-700 mb-4 inline-flex items-center gap-1 text-sm font-medium transition-colors"
+            >
+                ← Back to Dashboard
+            </button>
             <h2 className="text-2xl font-bold mb-6 text-gray-800">Register Product Variations</h2>
 
             <form onSubmit={handleSubmit} className="space-y-6 relative z-20">

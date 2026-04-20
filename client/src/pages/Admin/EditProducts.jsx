@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAdminApi } from '@/actions/adminApi';
 
+
 const EditProducts = () => {
     const { getAllProducts, deleteProduct } = useAdminApi();
     const [products, setProducts] = useState([]);
@@ -59,6 +60,12 @@ const EditProducts = () => {
     return (
         <div className="max-w-6xl mx-auto p-6 relative z-10">
             {/* Header */}
+            <button
+                onClick={() => navigate('/admin/dashboard')}
+                className="text-gray-500 hover:text-gray-700 mb-4 inline-flex items-center gap-1 text-sm font-medium transition-colors"
+            >
+                ← Back to Dashboard
+            </button>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <h2 className="text-2xl font-bold text-gray-800">All Products</h2>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -166,10 +173,10 @@ const EditProducts = () => {
                                             <td className="px-6 py-4 text-sm text-gray-500">
                                                 {product.createdAt
                                                     ? new Date(product.createdAt).toLocaleDateString('en-IN', {
-                                                          day: 'numeric',
-                                                          month: 'short',
-                                                          year: 'numeric',
-                                                      })
+                                                        day: 'numeric',
+                                                        month: 'short',
+                                                        year: 'numeric',
+                                                    })
                                                     : '—'}
                                             </td>
                                             <td className="px-6 py-4 text-right">

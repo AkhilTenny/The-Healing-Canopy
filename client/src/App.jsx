@@ -27,6 +27,7 @@ const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 import ShipppingPolicy from "./pages/ShipppingPolicy";
 import ManageOrdersManaully from './pages/Admin/ManageOrdersManaully';
 import Mahakota from './pages/MahaKota';
+import UserAnalytics from './pages/Admin/UserAnalytics';
 import Home from './pages/Home';
 const queryClient = new QueryClient();
 
@@ -65,6 +66,7 @@ const App = () => (
                 <Route path="add-coupon" element={<AddCoupon />} />
                 <Route path="register-product" element={<RegisterProduct />} />
                 <Route path="manage-orders/create-consignment/:orderId" element={<CreateConsignment />} />
+                <Route path="user-analytics" element={<UserAnalytics />} />
                 <Route path="manage-orders/select-carrier/:orderId" element={<SelectCarrier />} />
               </Route>
 
